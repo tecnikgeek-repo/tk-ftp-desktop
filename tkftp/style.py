@@ -378,43 +378,17 @@ def _draw_symbol(p, x0, y0, s, folder_color="#ffffff", badge=ACCENT, arrows="#ff
 
 
 def render_icon(size=64):
-    """Icona del programma (barra delle applicazioni, collegamenti): quadrato navy, cartella bianca, bollino rame."""
-    img = QImage(size * 2, size * 2, QImage.Format.Format_ARGB32)
-    img.fill(Qt.GlobalColor.transparent)
-    p = QPainter(img)
-    p.setRenderHint(QPainter.RenderHint.Antialiasing)
-    s = size * 2
-    g = QLinearGradient(0, 0, 0, s)
-    g.setColorAt(0, QColor(NAVY_2))
-    g.setColorAt(1, QColor(NAVY))
-    p.setPen(Qt.PenStyle.NoPen)
-    p.setBrush(QBrush(g))
-    p.drawRoundedRect(QRectF(0, 0, s, s), s * .24, s * .24)
-    _draw_symbol(p, s * .14, s * .12, s * .76)
-    p.end()
-    pm = QPixmap.fromImage(img.scaled(size, size, Qt.AspectRatioMode.IgnoreAspectRatio,
-                                      Qt.TransformationMode.SmoothTransformation))
-    return pm
+    """L'icona del programma (QPixmap)."""
+    from tkftp.icona_app import immagine
+    return QPixmap.fromImage(immagine(size))
 
 
 def logo_tile(size=44):
-    """Logo per testata e Informazioni (come LogoTk delle app): quadrato col gradiente rame, simbolo bianco."""
-    s = size * 2
-    img = QImage(s, s, QImage.Format.Format_ARGB32)
-    img.fill(Qt.GlobalColor.transparent)
-    p = QPainter(img)
-    p.setRenderHint(QPainter.RenderHint.Antialiasing)
-    g = QLinearGradient(0, 0, s, s)
-    g.setColorAt(0, QColor(ACCENT_H))
-    g.setColorAt(1, QColor(ACCENT_D))
-    p.setPen(Qt.PenStyle.NoPen)
-    p.setBrush(QBrush(g))
-    p.drawRoundedRect(QRectF(0, 0, s, s), s * .28, s * .28)
-    _draw_symbol(p, s * .17, s * .15, s * .70, "#ffffff", NAVY, "#ffffff")
-    p.end()
-    pm = QPixmap.fromImage(img)
-    pm.setDevicePixelRatio(2)
-    return pm
+    """L'icona del programma per testate e finestre."""
+    from tkftp.icona_app import immagine
+    img = immagine(size * 2)
+    img.setDevicePixelRatio(2)
+    return QPixmap.fromImage(img)
 
 
 def check_png(path):

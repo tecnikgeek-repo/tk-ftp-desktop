@@ -117,12 +117,12 @@ $manifestFile = Join-Path $env:TEMP 'tk-ftp.json'
 [IO.File]::WriteAllText($manifestFile, ($manifest | ConvertTo-Json -Depth 5), (New-Object Text.UTF8Encoding($false)))
 # firma del manifest (dopo l'ultima modifica, prima dell'upload): tk-ftp accetta solo aggiornamenti firmati.
 # Lo slug è il nome del file del manifest (tk-ftp.json → tk-ftp), lo stesso di updater.SLUG
-& python -I "C:\Users\TecnikGeek\Dropbox\CLAUDE\tk-software\librerie\firma_aggiornamenti.py" firma --slug tk-ftp $manifestFile
+& python -I "$env:USERPROFILE\Dropbox\CLAUDE\tk-software\librerie\firma_aggiornamenti.py" firma --slug tk-ftp $manifestFile
 if ($LASTEXITCODE -ne 0) { throw 'Firma del manifest non riuscita: niente pubblicazione' }
 
 # --- upload: prima i file, per ultimo il manifest
 Write-Host "   caricamento sul server…"
-ssh -F $sshConfig pietrodefilippis "mkdir -p ~/$remoteDir/old"
+ssh -n -F $sshConfig pietrodefilippis "mkdir -p ~/$remoteDir/old"
 foreach ($a in $assets) {
     scp -q -F $sshConfig $a.file "pietrodefilippis:~/$remoteDir/"
     if ($LASTEXITCODE -ne 0) { throw "Upload fallito: $($a.file)" }
@@ -133,7 +133,7 @@ $remote = @'
 cd ~/__DIR__ && rm -f old/* && for f in tk-ftp-*; do keep=0; for k in __NAMES__; do [ "$f" = "$k" ] && keep=1; done; [ $keep = 1 ] || mv -f "$f" old/; done && mv -f ~/public_html/updates/tk-ftp.json.new ~/public_html/updates/tk-ftp.json && ls ~/__DIR__
 '@
 $remote = $remote.Replace('__DIR__', $remoteDir).Replace('__NAMES__', $names).Trim()
-ssh -F $sshConfig pietrodefilippis $remote
+ssh -n -F $sshConfig pietrodefilippis $remote
 if ($LASTEXITCODE -ne 0) { throw 'Attivazione del manifest sul server fallita' }
 
 # --- verifica pubblica
