@@ -47,7 +47,7 @@ a = Analysis(
     binaries=extra_bin,
     datas=[(os.path.join(ROOT, "assets", "tk-ftp-512.png"), "assets"), (LIC, "licenze")],
     hiddenimports=["PySide6.QtSvg", "paramiko", "nacl.signing", "bcrypt", "cryptography.hazmat.primitives.ciphers.aead",
-                   "tkftp.pro", "tkftp.tk_licenza", "tkftp.tk_licenza_qt", "secretstorage", "jeepney",
+                   "tkftp.pro", "tkftp.tk_licenza", "tkftp.tk_licenza_qt", "tkftp.gdrive", "tkftp._oauth", "secretstorage", "jeepney",
                    "jeepney.io.blocking"],
     excludes=["tkinter", "PySide6.QtQml", "PySide6.QtQuick", "PySide6.QtWebEngineCore", "PySide6.QtMultimedia",
               "PySide6.QtPdf", "PySide6.QtPrintSupport", "invoke"],

@@ -65,7 +65,14 @@ foreach ($plug in @('platforms\qwindows.dll', 'styles\qmodernwindowsstyle.dll', 
 New-Item -ItemType Directory -Force "$dps\translations" | Out-Null
 Copy-Item "$ps\translations\qtbase_it.qm" "$dps\translations\" -ErrorAction SilentlyContinue
 
+# accesso all'account Google: client OAuth «App desktop» scritto in tkftp\_oauth.py SOLO per la build (fuori dal repo)
+$oauthJson = if ($env:TKFTP_OAUTH_JSON) { $env:TKFTP_OAUTH_JSON } else { Join-Path $env:USERPROFILE '.tk-ftp\oauth-desktop.json' }
+if (-not (Test-Path $oauthJson)) { throw "Manca $oauthJson (client OAuth desktop di tk-ftp)" }
+$oj = Get-Content $oauthJson -Raw | ConvertFrom-Json
+if (-not $oj.client_id -or -not $oj.client_secret) { throw 'client OAuth incompleto' }
+[IO.File]::WriteAllText((Join-Path $root 'tkftp\_oauth.py'), "CLIENT_ID = `"$($oj.client_id)`"`nCLIENT_SECRET = `"$($oj.client_secret)`"`n", (New-Object Text.UTF8Encoding($false)))
 Robo 'tkftp' "$stage\tkftp" @('/XD', '__pycache__')
+if (-not (Test-Path "$stage\tkftp\_oauth.py")) { throw 'tkftp\_oauth.py non è entrato nel pacchetto' }
 Robo 'assets' "$stage\assets" @('/XF', '*.iconset', '*.icns')
 Copy-Item 'run.py' $stage
 

@@ -3,6 +3,8 @@
 # Uso: bash linux/build_linux.sh
 # Usa al massimo METÀ dei processori (JOBS per cambiarlo): con tutti, sul PC di casa la memoria si riempie.
 set -euo pipefail
+# accesso all'account Google: tkftp/_oauth.py lo scrive il workflow dal segreto TK_FTP_OAUTH (mai nel repo)
+[ -f tkftp/_oauth.py ] || { echo "MANCA tkftp/_oauth.py (client OAuth desktop)"; exit 1; }
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"

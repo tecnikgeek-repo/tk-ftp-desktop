@@ -8,3 +8,4 @@ assets/*.iconset/
 assets/*.icns
 tests/schermate/
 tests/radice/
+tkftp/_oauth.py

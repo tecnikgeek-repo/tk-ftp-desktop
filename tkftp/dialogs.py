@@ -208,7 +208,7 @@ class SettingsDialog(TkDialog):
     def __init__(self, parent, settings, phrase):
         super().__init__(parent, 840)
         self.s = settings
-        self.head(kind_badge("gear"), "Impostazioni", "Trasferimenti, doppio clic, modifica al volo, siti condivisi")
+        self.head(kind_badge("gear"), "Impostazioni", "Trasferimenti, doppio clic, modifica al volo, siti condivisi e account Google")
         grid = QGridLayout()
         grid.setHorizontalSpacing(12)
         grid.setVerticalSpacing(12)
@@ -309,7 +309,35 @@ class SettingsDialog(TkDialog):
         self.shared_pw.toggled.connect(self.phrase.setEnabled)
         self.phrase.setEnabled(self.shared_pw.isChecked())
         grid.addWidget(c4, 1, 1)
-        for v in (v1, v2, v3, v4):
+
+        # account Google: i siti uguali su tutti i computer e telefoni con tk-ftp (gdrive.py)
+        from tkftp import gdrive
+        self.win = parent
+        c6, v6 = card("SITI SINCRONIZZATI CON IL TUO ACCOUNT GOOGLE")
+        h6 = QLabel("Colleghi lo stesso account Google su ogni computer e telefono con tk-ftp e trovi ovunque gli stessi "
+                    "siti. Stanno nello spazio riservato a tk-ftp del tuo Google Drive; le password viaggiano cifrate "
+                    "con la parola di sincronizzazione, che Google non conosce.")
+        h6.setWordWrap(True)
+        h6.setObjectName("asub")
+        v6.addWidget(h6)
+        r6 = QHBoxLayout()
+        r6.setSpacing(10)
+        self.g_stato = QLabel()
+        self.g_stato.setWordWrap(True)
+        r6.addWidget(self.g_stato, 1)
+        self.g_btn = text_btn("", "", self._google_clic, "#fff", "accent")
+        self.g_btn.setMinimumWidth(200)
+        r6.addWidget(self.g_btn)
+        v6.addLayout(r6)
+        self.old_parola = gdrive.get_parola()
+        self.parola = QLineEdit(self.old_parola)
+        self.parola.setEchoMode(QLineEdit.EchoMode.Password)
+        self.parola.setPlaceholderText(f"Parola di sincronizzazione (almeno {PHRASE_MIN} caratteri)")
+        self.parola.setToolTip("La stessa su ogni computer e telefono. Senza, si sincronizzano i siti ma non le password.")
+        v6.addWidget(self.parola)
+        self._aggiorna_google()
+        grid.addWidget(c6, 2, 0, 1, 2)
+        for v in (v1, v2, v3, v4, v6):
             v.addStretch(1)  # contenuto in alto anche quando la scheda vicina è più alta
         grid.setColumnStretch(0, 1)
         grid.setColumnStretch(1, 1)
@@ -340,6 +368,36 @@ class SettingsDialog(TkDialog):
         self._accept = self.accept
         self.accept = self._validate  # noqa: assegnazione voluta: controllo prima di chiudere
 
+    def _aggiorna_google(self, email=None):
+        from tkftp import gdrive
+        g = getattr(self.win, "google", None)
+        if not gdrive.disponibile() or g is None:
+            self.g_stato.setText("Questa versione non si collega a Google.")
+            self.g_btn.setEnabled(False)
+            self.g_btn.setText("Collega account Google")
+            return
+        if email is not None:
+            self.g_btn.setEnabled(True)
+        if g.collegato():
+            mail = self.s.value("drive_email", "") or ""
+            ultima = self.s.value("drive_ultima", "") or ""
+            self.g_stato.setText(f"Collegato{' a ' + mail if mail else ''}."
+                                 + (f" Ultima sincronizzazione: {ultima}." if ultima else ""))
+            self.g_btn.setText("Scollega")
+        else:
+            self.g_stato.setText("Non collegato.")
+            self.g_btn.setText("Collega account Google")
+
+    def _google_clic(self):
+        g = self.win.google
+        if g.collegato():
+            self.win.scollega_google()
+            self._aggiorna_google()
+            return
+        self.g_btn.setEnabled(False)
+        self.g_stato.setText("Completa l'accesso nel browser che si è aperto…")
+        self.win.collega_google(lambda email: self._aggiorna_google(email or ""))
+
     def _validate(self):
         # una frase NUOVA deve avere almeno 12 caratteri; quella già salvata (anche di 8) continua a valere,
         # così gli altri computer e il telefono che la usano non vanno riconfigurati
@@ -348,6 +406,12 @@ class SettingsDialog(TkDialog):
                 (len(p) < 8 or (p != self.old_phrase and len(p) < PHRASE_MIN)):
             tk_warn(self, APP_TITLE, f"La frase segreta deve avere almeno {PHRASE_MIN} caratteri: meglio qualche "
                                      "parola che non c'entra niente, es. «gatto lampada nuvola 7».")
+            self.choice = None
+            return
+        q = self.parola.text()
+        if self.choice and q and q != self.old_parola and len(q) < PHRASE_MIN:
+            tk_warn(self, APP_TITLE, f"La parola di sincronizzazione deve avere almeno {PHRASE_MIN} caratteri: meglio "
+                                     "qualche parola che non c'entra niente, es. «gatto lampada nuvola 7».")
             self.choice = None
             return
         self._accept()
@@ -386,6 +450,11 @@ class SettingsDialog(TkDialog):
             "shared_dir": self.shared.text(),
             "shared_pw": self.shared_pw.isChecked(),
         }
+
+    def parola_nuova(self):
+        """La parola di sincronizzazione se è cambiata, altrimenti None."""
+        q = self.parola.text()
+        return q if q != self.old_parola else None
 
 
 class EditChangedDialog(TkDialog):

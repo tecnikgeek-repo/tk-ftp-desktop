@@ -21,6 +21,11 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq libegl1 libxkbcommon0 libfontconfig1 libdbus-1-3 gnome-keyring dbus-x11 desktop-file-utils
+      # accesso all'account Google: client OAuth «App desktop» dal segreto del repo, mai scritto nel codice
+      - name: Client OAuth
+        env:
+          TK_FTP_OAUTH: ${{ secrets.TK_FTP_OAUTH }}
+        run: python3 -c "import json,os; j=json.loads(os.environ['TK_FTP_OAUTH']); open('tkftp/_oauth.py','w').write('CLIENT_ID = %r' % j['client_id'] + chr(10) + 'CLIENT_SECRET = %r' % j['client_secret'] + chr(10))"
       - name: Build
         env:
           APPIMAGE_EXTRACT_AND_RUN: '1'

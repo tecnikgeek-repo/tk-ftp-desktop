@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
     QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
-from tkftp import (APP_TITLE, URL_SORGENTE, VERSION, editwatch, filezilla, listing, logos, pro, remote, style, sync,
+from tkftp import (APP_TITLE, URL_SORGENTE, VERSION, editwatch, gdrive, filezilla, listing, logos, pro, remote, style, sync,
                    transfers, updater)
 from tkftp.util import conta
 from tkftp.tk_licenza_qt import benvenuto, dentro_lo_schermo, testata_compatta
@@ -60,6 +60,11 @@ class MainWindow(QMainWindow):
         self.store = SiteStore()
         self.bridge = Bridge()
         self.sync = sync.SharedSync(self.store, settings)
+        # account Google: siti uguali su tutti i dispositivi (gdrive.py)
+        self.google = gdrive.AccessoGoogle()
+        self.gsinc = gdrive.Sincronizzatore(self.store, settings, self.google, self.bridge.call_blocking)
+        self._g_corre = False
+        self._g_avvisato = False
         self.session = None
         self.site = None
         self.quick = False
@@ -106,6 +111,9 @@ class MainWindow(QMainWindow):
         self.t_remote_refresh = QTimer(self, singleShot=True, interval=700,
                                        timeout=lambda: self.remote_pane.refresh() if self.connected else None)
         QTimer.singleShot(300, self._check_shared)
+        self.t_google = QTimer(self, interval=5 * 60 * 1000, timeout=self.sincronizza_google)
+        self.t_google.start()
+        self.t_google_dopo = QTimer(self, singleShot=True, interval=4000, timeout=self.sincronizza_google)
         self.t_logos = QTimer(self, singleShot=True, interval=1500, timeout=self._request_all_logos)
         QTimer.singleShot(1200, self.ensure_shortcut)
         # copie della modifica al volo rimaste da sessioni vecchie (non più seguite): via, in sottofondo
@@ -120,6 +128,7 @@ class MainWindow(QMainWindow):
         QTimer.singleShot(300, self._first_run)
         QTimer.singleShot(1000, self._request_all_logos)
         QTimer.singleShot(2000, lambda: self.check_updates(False))
+        QTimer.singleShot(2500, self.sincronizza_google)
         if lic is not None and "--selftest" not in sys.argv:
             lic.avvia()  # segnale giornaliero, solo col consenso dato nel benvenuto o nelle Impostazioni
         pro.invito(self)
@@ -1385,8 +1394,84 @@ class MainWindow(QMainWindow):
 
     def _store_changed(self):
         self.t_logos.start()  # siti nuovi o cambiati (sito web, host, nome)
+        if not self._g_corre:
+            self.t_google_dopo.start()
         if self.sync.enabled() and not self._sync_pending:
             self.t_sync_write.start()
+
+    # ---------------------------------------------------------------- account Google
+    def collega_google(self, fatto):
+        """Apre il browser per l'accesso a Google; fatto(email) arriva sul thread dell'interfaccia ("" se non riesce)."""
+        def lavoro():
+            try:
+                email = self.google.collega()
+            except gdrive.Frase as exc:
+                m = str(exc)
+                self.bridge.post(lambda: (tk_warn(self, APP_TITLE, m), fatto("")))
+                return
+            except Exception:  # noqa: BLE001
+                self.bridge.post(lambda: (tk_warn(self, APP_TITLE, "Collegamento non riuscito: controlla internet e "
+                                                                   "riprova."), fatto("")))
+                return
+
+            def ok():
+                self.settings.setValue("drive_email", email)
+                self.status(f"Account Google collegato{': ' + email if email else ''}")
+                self.sincronizza_google()
+                fatto(email or " ")
+            self.bridge.post(ok)
+        threading.Thread(target=lavoro, daemon=True, name="google").start()
+
+    def scollega_google(self):
+        try:
+            self.google.scollega()
+        except Exception:  # noqa: BLE001
+            pass
+        for k in ("drive_email", "drive_ultima"):
+            self.settings.remove(k)
+        self.status("Account Google scollegato: i siti restano su questo computer")
+
+    def sincronizza_google(self):
+        if not self.rete or self._g_corre or not gdrive.disponibile() or not self.google.collegato():
+            return
+        self._g_corre = True
+
+        def lavoro():
+            try:
+                r = self.gsinc.esegui()
+                self.bridge.post(lambda: self._google_fatto(r, None))
+            except gdrive.Frase as exc:
+                m = str(exc)
+                self.bridge.post(lambda: self._google_fatto(None, m))
+            except Exception as exc:  # noqa: BLE001  (internet assente: si riprova al prossimo giro)
+                self._log_thread("error", f"Sincronizzazione con Google non riuscita: {exc}")
+                self.bridge.post(lambda: self._google_fatto(None, ""))
+        threading.Thread(target=lavoro, daemon=True, name="google-sinc").start()
+
+    def _google_fatto(self, r, frase):
+        self._g_corre = False
+        if frase:
+            self._log_thread("error", frase)
+            self.status(frase, 10000)
+            return
+        if r is None:
+            return
+        aggiunti, aggiornati, tolti, avviso = r
+        self.settings.setValue("drive_ultima", time.strftime("%d/%m/%Y %H:%M"))
+        if aggiunti or aggiornati or tolti:
+            parti = [p for n, p in ((aggiunti, conta(aggiunti, "sito nuovo", "siti nuovi")),
+                                    (aggiornati, conta(aggiornati, "aggiornato", "aggiornati")),
+                                    (tolti, conta(tolti, "eliminato", "eliminati"))) if n]
+            self.status("Account Google: " + ", ".join(parti))
+            self._refresh_recent()
+        if avviso and not self._g_avvisato:
+            self._g_avvisato = True
+            testo = ("Le password degli altri dispositivi sono cifrate con un'altra parola di sincronizzazione: "
+                     "scrivi la stessa nelle Impostazioni." if avviso == "PAROLA" else
+                     "Gli altri dispositivi mandano le password cifrate: scrivi la parola di sincronizzazione nelle "
+                     "Impostazioni per riceverle.")
+            self._log_thread("error", testo)
+            self.status(testo, 12000)
 
     def _write_shared(self):
         try:
@@ -1421,6 +1506,13 @@ class MainWindow(QMainWindow):
         old_shared = (self.settings.value("shared_dir", ""), self.settings.value("shared_pw", False))
         for k, v in vals.items():
             self.settings.setValue(k, v)
+        nuova = dlg.parola_nuova()
+        if nuova is not None:
+            try:
+                gdrive.set_parola(nuova)
+                self.sincronizza_google()
+            except OSError as exc:
+                tk_warn(self, APP_TITLE, f"Non riesco a salvare la parola di sincronizzazione nel portachiavi:\n{exc}")
         try:
             if vals["shared_pw"] and dlg.phrase.text() != sync.get_phrase():
                 sync.set_phrase(dlg.phrase.text())
@@ -1456,7 +1548,9 @@ class MainWindow(QMainWindow):
         return InformazioniDialog(
             pro.licenza(), APP_TITLE, VERSION, "Client FTP, FTPS e SFTP con due pannelli, coda dei trasferimenti e "
             "modifica al volo.", logo_tile(136), "#d97706",
-            dati=[("I tuoi dati", data_dir(), f"Le password stanno in {dove}, mai in chiaro su disco.")],
+            dati=[("I tuoi dati", data_dir(), f"Le password stanno in {dove}, mai in chiaro su disco. Se colleghi "
+                   "l'account Google, i siti vanno anche nello spazio riservato a tk-ftp del tuo Google Drive, "
+                   "con le password cifrate.")],
             url_sorgente=URL_SORGENTE, cartella_licenze=licenses_dir(),
             su_aggiornamenti=lambda: self.check_updates(True),
             su_icona_desktop=self._icona_desktop if IS_WIN else None, altrove=("C'è anche per Android e iPhone", "https://pietrodefilippis.it/app/"), parent=self)

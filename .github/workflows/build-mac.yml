@@ -24,6 +24,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+      # accesso all'account Google: client OAuth «App desktop» dal segreto del repo, mai scritto nel codice
+      - name: Client OAuth
+        env:
+          TK_FTP_OAUTH: ${{ secrets.TK_FTP_OAUTH }}
+        run: python3 -c "import json,os; j=json.loads(os.environ['TK_FTP_OAUTH']); open('tkftp/_oauth.py','w').write('CLIENT_ID = %r' % j['client_id'] + chr(10) + 'CLIENT_SECRET = %r' % j['client_secret'] + chr(10))"
       - name: Build
         run: bash mac/build_mac.sh
       # i dmg vanno nella release del repo (lo spazio degli artifact di Actions è condiviso e si riempie)
