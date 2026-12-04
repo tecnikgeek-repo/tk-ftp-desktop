@@ -557,10 +557,13 @@ def unisci(store, stati):
                 cambiato = True
             elif s.id == uid and r.get("password") and not get_password(s):
                 set_password(s, r["password"])   # qui mancava: si prende anche se il sito non è cambiato
-        for g in m.get("gruppi") or []:
-            if g and g not in store.groups:
-                store.groups.append(g)
-                cambiato = True
+    # 3. gruppi: solo quelli che contengono davvero un sito di questo elenco (come nel telefono, dove i gruppi
+    #    nascono dai siti). Prima si prendevano tutti i gruppi degli altri dispositivi e, siccome un gruppo
+    #    tolto non si propaga, le cartelle vecchie o vuote di un dispositivo ricomparivano sugli altri.
+    for g in {s.group for s in store.sites if s.group}:
+        if g not in store.groups:
+            store.groups.append(g)
+            cambiato = True
     if cambiato:
         store.save()
     return aggiunti, aggiornati, tolti

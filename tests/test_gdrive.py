@@ -131,6 +131,24 @@ def main():
         e.store.upsert(Site(name="Tre", host="ftp.tre.it", user="t"), password="pt")
         e.giro()
         controlla('"pw":""' in drive.file["siti-eee.json"].replace(" ", ""), "senza parola niente password su Drive")
+
+        # 7. gruppi: le cartelle vuote o vecchie di un altro dispositivo non arrivano
+        f, g = Dispositivo(d, drive, "fff"), Dispositivo(d, drive, "ggg")
+        for dev in (f, g):
+            dev.store.sites, dev.store.groups, dev.store.eliminati = [], [], {}
+        drive.file.clear()
+        sf = Site(name="Quattro", host="ftp.quattro.it", user="q", group="2.Generici")
+        f.store.upsert(sf)
+        f.store.groups.append("Cartella vuota di F")
+        f.store.save()
+        f.giro()
+        g.giro()
+        controlla("2.Generici" in g.store.groups, "il gruppo del sito arriva")
+        controlla("Cartella vuota di F" not in g.store.groups, "la cartella vuota dell'altro dispositivo non arriva")
+        # stesso sito con agg uguale, gruppo diverso sull'altro: non deve portarsi dietro il suo gruppo vecchio
+        drive.file["siti-hhh.json"] = drive.file["siti-fff.json"].replace("2.Generici", "2.LavcoriSitiWeb")
+        g.giro()
+        controlla("2.LavcoriSitiWeb" not in g.store.groups, "un gruppo non usato da nessun sito qui non arriva")
     vault.purge_service()
     print("\nerrori:", controlla.errori)
     sys.exit(1 if controlla.errori else 0)
