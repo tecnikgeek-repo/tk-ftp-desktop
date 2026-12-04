@@ -1459,7 +1459,7 @@ class MainWindow(QMainWindow):
             dati=[("I tuoi dati", data_dir(), f"Le password stanno in {dove}, mai in chiaro su disco.")],
             url_sorgente=URL_SORGENTE, cartella_licenze=licenses_dir(),
             su_aggiornamenti=lambda: self.check_updates(True),
-            su_icona_desktop=self._icona_desktop if IS_WIN else None, parent=self)
+            su_icona_desktop=self._icona_desktop if IS_WIN else None, altrove=("C'è anche per Android e iPhone", "https://pietrodefilippis.it/app/"), parent=self)
 
     def _icona_desktop(self):
         from tkftp.util import create_desktop_shortcut
