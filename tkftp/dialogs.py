@@ -321,20 +321,6 @@ class SettingsDialog(TkDialog):
         lista.setSpacing(14)
         schede.setMinimumWidth(1)  # le schede seguono la larghezza dell'area invece di finirci sotto
         lista.addLayout(grid)
-        # caffè: sempre ben visibile nelle Impostazioni (come la card «Offrimi un caffè» dei plugin TK)
-        caffe = pro.pulsante_caffe("ghost")   # None a chi ha già donato con una chiave vecchia: niente card
-        if caffe is not None:
-            c5, v5 = card("OFFRIMI UN CAFFÈ")
-            r5 = QHBoxLayout()
-            r5.setSpacing(14)
-            t5 = QLabel(f"{APP_TITLE} è gratis. Se ti è utile, un caffè mi aiuta a migliorarlo e a crearne altri.")
-            t5.setWordWrap(True)
-            t5.setObjectName("asub")
-            r5.addWidget(t5, 1)
-            caffe.setMinimumWidth(190)
-            r5.addWidget(caffe)
-            v5.addLayout(r5)
-            lista.addWidget(c5)
         area = QScrollArea()
         area.setWidgetResizable(True)
         area.setFrameShape(QFrame.Shape.NoFrame)
