@@ -31,7 +31,8 @@ cffi                2.1.1          MIT-0                           https://pypi.
 certifi             2026.10.18     MPL-2.0 (MPL-2.0.txt)           https://pypi.org/project/certifi/
 SecretStorage       3.5            BSD-3-Clause (solo Linux)       https://pypi.org/project/SecretStorage/
 jeepney             0.9            MIT (solo Linux)                https://pypi.org/project/jeepney/
-libxcb-cursor       0.1            MIT/X11 (solo Linux)            https://gitlab.freedesktop.org/xorg/lib/libxcb-cursor
+Librerie X11 di Qt  Ubuntu 22.04   MIT/X11 (solo Linux)            https://xcb.freedesktop.org/ e https://xkbcommon.org/
+                                   (libxcb-*, libxkbcommon: testi nei file *-copyright.txt)
 
 Qt e PySide6 (LGPL): nel pacchetto per Windows le librerie Qt sono file separati (cartella
 app\python\Lib\site-packages\PySide6) e si possono sostituire con una versione compatibile ricompilata.
