@@ -251,7 +251,7 @@ class Pane(QFrame):
     def __init__(self, icon_name, title, remote):
         super().__init__()
         self.setObjectName("card")
-        shadow(self, 20, 4, 38)
+        shadow(self, 18, 2, 16)
         self.remote = remote
         lay = QVBoxLayout(self)
         lay.setContentsMargins(16, 14, 16, 12)

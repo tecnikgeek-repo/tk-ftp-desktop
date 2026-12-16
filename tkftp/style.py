@@ -5,7 +5,7 @@ import os
 import sys
 
 from PySide6.QtCore import QObject, QPointF, QRectF, QSize, Qt, Signal, Slot
-from PySide6.QtGui import QBrush, QColor, QFont, QIcon, QImage, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
+from PySide6.QtGui import QColor, QFont, QIcon, QImage, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import (
     QCheckBox, QDialog, QFrame, QGraphicsDropShadowEffect, QHBoxLayout, QLabel, QLineEdit, QProgressBar, QPushButton,
     QVBoxLayout,
@@ -16,7 +16,6 @@ NAVY_2 = "#1e293b"
 NAVY_3 = "#334155"
 ACCENT = "#e39a2e"
 ACCENT_D = "#b9741a"
-ACCENT_H = "#f2b453"      # parte alta del gradiente dei pulsanti
 ACCENT_L = "#fbefd9"
 ACCENT_LL = "#fdf7ec"
 GREEN = "#10b981"
@@ -32,7 +31,7 @@ GRAY_300 = "#cbd5e1"
 GRAY_400 = "#94a3b8"
 GRAY_500 = "#64748b"
 GRAY_700 = "#334155"
-BG = "#e9edf4"
+BG = "#f4f5f7"
 
 PROTO_COLOR = {"FTP": "#2e5bff", "FTPS": GREEN, "SFTP": VIOLET}
 
@@ -41,7 +40,7 @@ QMainWindow {{ background:{BG}; }}
 QWidget {{ font-size:13px; color:{NAVY}; }}
 QWidget#canvas {{ background:transparent; }}
 QScrollArea {{ background:transparent; border:0; }}
-QFrame#header {{ background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 {NAVY},stop:0.6 #16223b,stop:1 #24324d); border-radius:16px; }}
+QFrame#header {{ background:{NAVY}; border-radius:16px; }}
 QFrame#card {{ background:#ffffff; border-radius:16px; }}
 QFrame#qc {{ background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.10); border-radius:13px; }}
 QLabel#brand {{ color:#fff; font-size:19px; font-weight:800; }}
@@ -62,8 +61,8 @@ QPushButton:disabled {{ color:{GRAY_300}; background:{GRAY_50}; border-color:{GR
 QPushButton#ghost {{ background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); color:#fff; }}
 QPushButton#ghost:hover {{ background:rgba(255,255,255,.18); }}
 QPushButton#ghost:disabled {{ color:rgba(255,255,255,.35); }}
-QPushButton#accent {{ background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 {ACCENT_H},stop:1 {ACCENT_D}); border:0; color:#fff; font-weight:800; padding:0 18px; }}
-QPushButton#accent:hover {{ background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #f6c470,stop:1 {ACCENT}); }}
+QPushButton#accent {{ background:{ACCENT_D}; border:0; color:#fff; font-weight:800; padding:0 18px; }}
+QPushButton#accent:hover {{ background:#9a5f12; }}
 QPushButton#accent:disabled {{ background:{GRAY_300}; color:#fff; }}
 QPushButton#navy {{ background:{NAVY}; border:0; color:#fff; font-weight:800; padding:0 16px; }}
 QPushButton#navy:hover {{ background:{NAVY_3}; }}
@@ -100,7 +99,9 @@ QTreeView::item:selected {{ background:{ACCENT_L}; color:{NAVY}; }}
 QTreeView#tree {{ background:{GRAY_50}; }}
 QTreeView#tree::item {{ min-height:26px; }}
 QHeaderView {{ background:transparent; }}
-QHeaderView::section {{ background:{GRAY_50}; border:0; border-bottom:1px solid {GRAY_200}; padding:7px 6px; color:{GRAY_500}; font-size:11px; font-weight:800; }}
+QHeaderView::section {{ background:#fff; border:0; border-bottom:2px solid {GRAY_200}; padding:7px 6px; color:{GRAY_500}; font-size:11px; font-weight:800; }}
+QHeaderView::section:first {{ border-top-left-radius:11px; }}
+QHeaderView::section:last {{ border-top-right-radius:11px; }}
 QHeaderView::section:hover {{ color:{NAVY}; }}
 QSplitter::handle {{ background:transparent; }}
 QPlainTextEdit#log {{ background:{NAVY}; color:#e2e8f0; border:0; border-radius:12px; padding:8px 10px; font-family:Consolas,'SF Mono',Menlo,'DejaVu Sans Mono',monospace; font-size:12px; selection-background-color:{ACCENT_D}; }}
@@ -122,9 +123,9 @@ QToolTip {{ background:{NAVY}; color:#fff; border:0; padding:5px 8px; }}
 QDialog#tk {{ background:transparent; }}
 QFrame#tkcard {{ background:{NAVY}; border-radius:20px; border:1px solid {NAVY_3}; }}
 QFrame#lightcard {{ background:#eef2f7; border-radius:20px; border:1px solid {GRAY_300}; }}
-QFrame#lighthead {{ background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 {NAVY},stop:1 #24324d); border-top-left-radius:20px; border-top-right-radius:20px; }}
+QFrame#lighthead {{ background:{NAVY}; border-top-left-radius:20px; border-top-right-radius:20px; }}
 QDialog#tk QProgressBar {{ background:{NAVY_2}; border:0; border-radius:5px; }}
-QDialog#tk QProgressBar::chunk {{ background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 {ACCENT_D},stop:1 {ACCENT_H}); border-radius:5px; }}
+QDialog#tk QProgressBar::chunk {{ background:{ACCENT}; border-radius:5px; }}
 QFrame#tkcard QLabel {{ color:#fff; }}
 QFrame#tkcard QFrame#acard {{ background:{NAVY_2}; border-radius:14px; }}
 QFrame#tkcard QLabel#atitle {{ color:{ACCENT}; font-size:11px; font-weight:800; letter-spacing:1.5px; }}
@@ -305,10 +306,7 @@ def kind_icon(kind, size=18):
     if kind in ("dir", "parent"):
         p.setBrush(QColor(ACCENT_D))
         p.drawRoundedRect(QRectF(s * .08, s * .18, s * .40, s * .22), s * .05, s * .05)
-        g = QLinearGradient(0, s * .25, 0, s * .85)
-        g.setColorAt(0, QColor(ACCENT_H))
-        g.setColorAt(1, QColor(ACCENT))
-        p.setBrush(QBrush(g))
+        p.setBrush(QColor(ACCENT))
         p.drawRoundedRect(QRectF(s * .08, s * .28, s * .84, s * .56), s * .08, s * .08)
         if kind == "parent":
             pen = QPen(QColor("#ffffff"), s * .08)
@@ -648,10 +646,10 @@ class TkDialog(QDialog):
 
 
 def kind_badge(kind):
-    names = {"info": ("info", "#7dd3fc"), "warn": ("alert", "#fbbf24"), "ask": ("help", ACCENT_H),
-             "error": ("alert", "#fca5a5"), "key": ("key", ACCENT_H), "lock": ("lock", "#86efac"),
-             "server": ("server", ACCENT_H), "share": ("share", ACCENT_H), "gear": ("gear", ACCENT_H),
-             "upload": ("upload", ACCENT_H)}
+    names = {"info": ("info", "#7dd3fc"), "warn": ("alert", "#fbbf24"), "ask": ("help", "#f2b453"),
+             "error": ("alert", "#fca5a5"), "key": ("key", "#f2b453"), "lock": ("lock", "#86efac"),
+             "server": ("server", "#f2b453"), "share": ("share", "#f2b453"), "gear": ("gear", "#f2b453"),
+             "upload": ("upload", "#f2b453")}
     name, color = names.get(kind, names["info"])
     box = QPixmap(104, 104)
     box.fill(Qt.GlobalColor.transparent)

@@ -141,7 +141,7 @@ class MainWindow(QMainWindow):
         root.setSpacing(0)
 
         header = QFrame(objectName="header")
-        shadow(header, 24, 6, 70)
+        shadow(header, 18, 2, 22)
         hl = QHBoxLayout(header)
         hl.setContentsMargins(16, 12, 16, 12)
         hl.setSpacing(8)
@@ -280,7 +280,7 @@ class MainWindow(QMainWindow):
 
     def _bottom(self):
         card = QFrame(objectName="card")
-        shadow(card, 20, 4, 38)
+        shadow(card, 18, 2, 16)
         v = QVBoxLayout(card)
         v.setContentsMargins(14, 10, 14, 12)
         v.setSpacing(8)

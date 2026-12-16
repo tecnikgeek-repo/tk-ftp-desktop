@@ -311,13 +311,8 @@ class ProgressDelegate(QStyledItemDelegate):
             dp.addRoundedRect(done, 4, 4)
             col = {transfers.FAILED: QColor(RED), transfers.DONE: QColor(GREEN)}.get(it.status)
             if col is None:
-                from PySide6.QtGui import QLinearGradient
-                g = QLinearGradient(done.topLeft(), done.topRight())
-                g.setColorAt(0, QColor(NAVY))
-                g.setColorAt(1, QColor(ACCENT))
-                painter.fillPath(dp, g)
-            else:
-                painter.fillPath(dp, col)
+                col = QColor(ACCENT)
+            painter.fillPath(dp, col)
         txt = f"{int(frac * 100)}%"
         if it.status == transfers.RUNNING and it.speed:
             txt += f" · {human_speed(it.speed)}"
