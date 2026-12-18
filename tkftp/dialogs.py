@@ -147,7 +147,8 @@ class CertDialog(TkDialog):
         info = q.info or {}
         self.info_card(T("INTESTATO A"), T("{0}   ·   emesso da {1}   ·   scade il {2}", info.get('soggetto') or '—', info.get('emittente') or '—', info.get('scadenza') or '—'))
         fp = q.sha256.upper()
-        self.info_card(T("IMPRONTA SHA-256"), ":".join(fp[i:i + 2] for i in range(0, len(fp), 2)), mono=True)
+        self.info_card(T("IMPRONTA SHA-256"), "\n".join(  # su due righe: tutta in fila usciva dalla scheda
+            ":".join(fp[r + i:r + i + 2] for i in range(0, 32, 2)) for r in (0, 32)), mono=True)
         self.buttons([(T("Annulla"), "ghost", False), (T("Fidati sempre"), "accent", True)])
 
 
@@ -460,7 +461,7 @@ class SettingsDialog(TkDialog):
 class EditChangedDialog(TkDialog):
     def __init__(self, parent, name, host):
         super().__init__(parent, 440)
-        self.head(kind_badge("upload"), T("File modificato"), f"«{name}»")
+        self.head(kind_badge("upload"), T("File modificato"), T("«{0}»", name))
         lab = QLabel(T("Hai salvato delle modifiche. Lo ricarico su {0}?", host))
         lab.setWordWrap(True)
         lab.setStyleSheet("font-size:14px; color:#e2e8f0;")

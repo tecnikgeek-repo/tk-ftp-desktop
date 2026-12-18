@@ -559,6 +559,33 @@ class TkDialog(QDialog):
         self.body.setSpacing(14)
         self._drag = None
 
+    def showEvent(self, e):
+        """Le QLabel che vanno a capo chiedono l'altezza di poche righe: qui prendono quella vera alla loro larghezza,
+        così nessuna riga esce schiacciata o tagliata, in nessuna lingua."""
+        super().showEvent(e)
+        riga = getattr(self, "_pulsanti", None)
+        if riga is not None:  # pulsanti con testi lunghi (altre lingue): si allarga la finestra, non si taglia il testo
+            largo = sum(riga.itemAt(i).widget().sizeHint().width() for i in range(riga.count()) if riga.itemAt(i).widget())
+            largo += riga.spacing() * (riga.count() - 2) + 26 * 2 + 30 * 2 + 12
+            if largo > self.width():
+                self.setFixedWidth(largo)
+        self.layout().activate()
+        self.card.layout().activate()
+        corte = [x for x in self.findChildren(QLabel)
+                 if x.wordWrap() and x.isVisibleTo(self) and x.width() > 1 and not self._scorre(x)]
+        for x in corte:
+            x.setMinimumHeight(max(x.minimumHeight(), x.heightForWidth(x.width())))
+        if corte:
+            self.adjustSize()
+
+    def _scorre(self, x):
+        from PySide6.QtWidgets import QScrollArea
+        while x is not None and x is not self:
+            if isinstance(x, QScrollArea):
+                return True
+            x = x.parentWidget()
+        return False
+
     def head(self, icon_pixmap, title, sub=""):
         row = QHBoxLayout()
         row.setSpacing(14)
@@ -628,6 +655,7 @@ class TkDialog(QDialog):
                 b.setDefault(True)
             row.addWidget(b)
         self.body.addLayout(row)
+        self._pulsanti = row
         return row
 
     def _pick(self, v):

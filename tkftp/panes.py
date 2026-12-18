@@ -6,7 +6,7 @@ from PySide6.QtCore import QDir, QFileInfo, QFileSystemWatcher, QSize, Qt, QTime
 from PySide6.QtGui import QAbstractFileIconProvider, QColor, QPainter, QStandardItem, QStandardItemModel
 from PySide6.QtWidgets import (
     QAbstractItemView, QFileSystemModel, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
-    QProgressBar, QPushButton, QSplitter, QStackedWidget, QTreeView, QTreeWidget, QVBoxLayout, QWidget,
+    QProgressBar, QPushButton, QScrollArea, QSplitter, QStackedWidget, QTreeView, QTreeWidget, QVBoxLayout, QWidget,
 )
 
 from tkftp.util import conta
@@ -466,6 +466,23 @@ class LocalPane(Pane):
 
 
 # =========================================================================== remoto
+class _TestoCorto(QLabel):
+    """Testo su una riga che finisce con «…» quando non ci sta, intero nel suggerimento."""
+
+    def __init__(self, testo):
+        super().__init__(testo)
+        self.setToolTip(testo)
+
+    def minimumSizeHint(self):
+        return QSize(40, super().minimumSizeHint().height())
+
+    def paintEvent(self, e):
+        p = QPainter(self)
+        p.setPen(self.palette().color(self.foregroundRole()))
+        p.drawText(self.rect(), int(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft),
+                   self.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideRight, self.width()))
+
+
 class SiteTile(QFrame):
     clicked = Signal()
 
@@ -487,9 +504,9 @@ class SiteTile(QFrame):
         lay.addWidget(av)
         col = QVBoxLayout()
         col.setSpacing(1)
-        n = QLabel(site.title)
+        n = _TestoCorto(site.title)
         n.setStyleSheet("font-weight:800; background:transparent;")
-        h = QLabel(f"{short} · {site.user + '@' if site.user else ''}{site.host}")
+        h = _TestoCorto(f"{short} · {site.user + '@' if site.user else ''}{site.host}")
         h.setStyleSheet(f"color:{GRAY_500}; font-size:11px; background:transparent;")
         col.addWidget(n)
         col.addWidget(h)
@@ -533,7 +550,16 @@ class RemotePane(Pane):
         self.stack = QStackedWidget()
         layout = self.layout()
         layout.removeWidget(self.body)
-        self.stack.addWidget(self._welcome_page())
+        # coi siti recenti la pagina è alta: sugli schermi bassi scorre, invece di allungare la finestra oltre lo schermo
+        benvenuto = QScrollArea()
+        benvenuto.setWidgetResizable(True)
+        benvenuto.setFrameShape(QFrame.Shape.NoFrame)
+        benvenuto.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        pagina = self._welcome_page()
+        benvenuto.setWidget(pagina)
+        benvenuto.viewport().setAutoFillBackground(False)
+        benvenuto.setMinimumWidth(pagina.minimumSizeHint().width())
+        self.stack.addWidget(benvenuto)
         self.stack.addWidget(self._busy_page())
         self.stack.addWidget(self.body)
         layout.addWidget(self.stack, 1)

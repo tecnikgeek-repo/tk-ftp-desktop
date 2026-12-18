@@ -186,7 +186,7 @@ class MainWindow(QMainWindow):
         self.qc_pass = QLineEdit(objectName="qc")
         self.qc_pass.setPlaceholderText(T("Password"))
         self.qc_pass.setEchoMode(QLineEdit.EchoMode.Password)
-        self.qc_pass.setFixedWidth(90)
+        self.qc_pass.setFixedWidth(116 if LINGUA == "fr" else 100 if LINGUA == "es" else 90)  # ci sta «Mot de passe»
         self.qc_port = QLineEdit(objectName="qc")
         self.qc_port.setPlaceholderText(T("Porta"))
         self.qc_port.setFixedWidth(56)

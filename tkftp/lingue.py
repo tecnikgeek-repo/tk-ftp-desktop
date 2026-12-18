@@ -1901,10 +1901,10 @@ TESTI = {
         '默认',
     ),
     'Quando salvi il file, ricaricalo sul server senza chiedere': (
-        'When you save the file, upload it to the server without asking',
-        "À l'enregistrement du fichier, le renvoyer sur le serveur sans demander",
-        'Al guardar el archivo, subirlo al servidor sin preguntar',
-        'После сохранения загружать файл на сервер без вопросов',
+        'When you save the file, upload it without asking',
+        'Après enregistrement, renvoyer sans demander',
+        'Al guardar el archivo, subirlo sin preguntar',
+        'После сохранения загружать без вопросов',
         '保存文件时直接上传到服务器，不再询问',
     ),
     'Mostra i file nascosti del computer': (
@@ -1917,8 +1917,8 @@ TESTI = {
     'Mostra il logo dei siti (lo cerca sul loro sito web)': (
         'Show site logos (looks for them on their websites)',
         'Afficher le logo des sites (recherché sur leur site web)',
-        'Mostrar el logotipo de los sitios (lo busca en su página web)',
-        'Показывать логотипы сайтов (берутся с самих сайтов)',
+        'Mostrar el logotipo de los sitios (de su web)',
+        'Показывать логотипы сайтов (из интернета)',
         '显示站点徽标（从其网站获取）',
     ),
     'SITI CONDIVISI COL TELEFONO': (
@@ -1939,7 +1939,7 @@ TESTI = {
         'No shared folder',
         'Aucun dossier partagé',
         'Ninguna carpeta compartida',
-        'Общая папка не выбрана',
+        'Не выбрана',
         '没有共享文件夹',
     ),
     'Togli': (
@@ -1950,10 +1950,10 @@ TESTI = {
         '移除',
     ),
     'Includi le password, cifrate con una frase segreta': (
-        'Include the passwords, encrypted with a secret phrase',
-        'Inclure les mots de passe, chiffrés avec une phrase secrète',
-        'Incluir las contraseñas, cifradas con una frase secreta',
-        'Включать пароли, зашифрованные секретной фразой',
+        'Include the passwords, encrypted with the phrase',
+        'Inclure les mots de passe, chiffrés',
+        'Incluir las contraseñas, cifradas con la frase',
+        'Включать пароли (шифруются фразой)',
         '包含密码（使用密语加密）',
     ),
     'Frase segreta (almeno {0} caratteri)': (
@@ -3650,6 +3650,13 @@ TESTI = {
         'хранилище паролей недоступно в этой системе',
         '此系统上没有可用的凭据存储',
     ),
+    'Aggiorna ora': (
+        'Update now',
+        'Mettre à jour',
+        'Actualizar',
+        'Обновить',
+        '立即更新',
+    ),
     'Password': (
         'Password',
         'Mot de passe',
@@ -3775,13 +3782,6 @@ TESTI = {
         'Cerrar',
         'Закрыть',
         '关闭',
-    ),
-    'Aggiorna ora': (
-        'Update now',
-        'Mettre à jour',
-        'Actualizar ahora',
-        'Обновить сейчас',
-        '立即更新',
     ),
     'Sovrascrivi': (
         'Overwrite',
