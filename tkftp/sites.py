@@ -10,13 +10,14 @@ from dataclasses import asdict, dataclass, field, fields
 
 from tkftp import vault
 from tkftp.util import data_dir
+from tkftp.lingua import T
 
 # protocolli come in FileZilla (numero = <Protocol> di sitemanager.xml)
 PROTOCOLS = [
-    ("ftp", "FTP · TLS esplicito se disponibile", 0),
-    ("ftps", "FTPS · TLS esplicito obbligatorio", 4),
-    ("ftps-implicit", "FTPS · TLS implicito (porta 990)", 3),
-    ("ftp-plain", "FTP · solo in chiaro (non sicuro)", 6),
+    ("ftp", T("FTP · TLS esplicito se disponibile"), 0),
+    ("ftps", T("FTPS · TLS esplicito obbligatorio"), 4),
+    ("ftps-implicit", T("FTPS · TLS implicito (porta 990)"), 3),
+    ("ftp-plain", T("FTP · solo in chiaro (non sicuro)"), 6),
     ("sftp", "SFTP · SSH", 1),
 ]
 PROTOCOL_LABEL = {k: lab for k, lab, _ in PROTOCOLS}
@@ -24,10 +25,10 @@ PROTOCOL_SHORT = {"ftp": "FTP", "ftps": "FTPS", "ftps-implicit": "FTPS", "ftp-pl
 
 # tipi di accesso come in FileZilla (<Logontype>: 0 anonimo, 1 normale, 2 chiedi, 3 interattivo, 5 file chiave)
 LOGONS = [
-    ("normal", "Normale (utente e password)"),
-    ("ask", "Chiedi la password a ogni connessione"),
-    ("key", "File chiave (solo SFTP)"),
-    ("anonymous", "Anonimo"),
+    ("normal", T("Normale (utente e password)")),
+    ("ask", T("Chiedi la password a ogni connessione")),
+    ("key", T("File chiave (solo SFTP)")),
+    ("anonymous", T("Anonimo")),
 ]
 LOGON_LABEL = dict(LOGONS)
 

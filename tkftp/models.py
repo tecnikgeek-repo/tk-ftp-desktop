@@ -29,7 +29,7 @@ class FileModel(QAbstractTableModel):
     def __init__(self, remote=False, parent=None):
         super().__init__(parent)
         self.remote = remote
-        self.cols = ["Nome", "Dimensione", "Tipo", "Modificato"] + (["Permessi", "Proprietario"] if remote else [])
+        self.cols = [T("Nome"), T("Dimensione"), T("Tipo"), T("Modificato")] + ([T("Permessi"), T("Proprietario")] if remote else [])
         self.entries = []
         self.folder = ""
         self.show_parent = False
@@ -217,7 +217,7 @@ QUEUE_TABS = {
 
 
 class QueueModel(QAbstractTableModel):
-    cols = ["File", "Da → A", "Dimensione", "Avanzamento", "Stato"]
+    cols = [T("File"), "Da → A", T("Dimensione"), T("Avanzamento"), T("Stato")]
 
     def __init__(self, manager, tab="coda", parent=None):
         super().__init__(parent)
@@ -258,7 +258,7 @@ class QueueModel(QAbstractTableModel):
         c = index.column()
         if role == Qt.ItemDataRole.DisplayRole:
             if c == 0:
-                return (f"{it.name}  (cartella)" if it.is_dir else it.name)
+                return (T("{0}  (cartella)", it.name) if it.is_dir else it.name)
             if c == 1:
                 ldir = it.local if it.is_dir else os.path.dirname(it.local)
                 rdir = it.remote if it.is_dir else (it.remote.rsplit("/", 1)[0] or "/")
@@ -268,7 +268,7 @@ class QueueModel(QAbstractTableModel):
                 return human_size(it.size) if it.size else ""
             if c == 4:
                 if it.status == transfers.FAILED:
-                    return it.error or "Non riuscito"
+                    return it.error or T("Non riuscito")
                 return transfers.STATUS_LABEL.get(it.status, it.status)
         elif role == Qt.ItemDataRole.DecorationRole and c == 0:
             return ic("upload" if it.direction == "up" else "download", ACCENT_D if it.direction == "up" else "#2563eb", 16)
@@ -280,8 +280,8 @@ class QueueModel(QAbstractTableModel):
             if c in (1, 2):
                 return QColor(GRAY_500)
         elif role == Qt.ItemDataRole.ToolTipRole:
-            return f"{it.name}\nLocale: {it.local}\nServer: {it.site.title} {it.remote}" + (
-                "\n" + f"Errore: {it.error}" if it.error else "")
+            return T("{0}\nLocale: {1}\nServer: {2} {3}", it.name, it.local, it.site.title, it.remote) + (
+                "\n" + T("Errore: {0}", it.error) if it.error else "")
         elif role == Qt.ItemDataRole.UserRole:
             return it
         return None

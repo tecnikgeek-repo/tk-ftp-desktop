@@ -14,6 +14,7 @@ from tkftp import VERSION
 from tkftp.tk_aggiornamento import asset_valido
 from tkftp import tk_linux
 from tkftp.util import APP_ROOT, IS_LINUX, IS_MAC, log_dir, mac_bundle_path
+from tkftp.lingua import T
 
 def _codice_conteggio():
     """«; <codice>» per il manifest: conta l'installazione una volta sola anche se cambia rete (Privacy 4-ter)."""
@@ -145,7 +146,7 @@ def fetch_manifest(url=MANIFEST_URL, timeout=12):
     with _open(url, timeout) as resp:
         data = json.loads(resp.read().decode("utf-8-sig"))
     if not isinstance(data, dict) or "version" not in data:
-        raise ValueError("risposta del server non valida")
+        raise ValueError(T("risposta del server non valida"))
     return data
 
 
@@ -173,7 +174,7 @@ def download(url, dest, sha256=None, progress=None, cancelled=None):
             if cancelled and cancelled():
                 fh.close()
                 os.remove(tmp)
-                raise InterruptedError("download annullato")
+                raise InterruptedError(T("download annullato"))
             chunk = resp.read(256 * 1024)
             if not chunk:
                 break
@@ -184,7 +185,7 @@ def download(url, dest, sha256=None, progress=None, cancelled=None):
                 progress(done, total)
     if not sha256 or digest.hexdigest().lower() != str(sha256).lower():
         os.remove(tmp)
-        raise ValueError("il file scaricato non è integro (verifica SHA-256 non riuscita). Riprova.")
+        raise ValueError(T("il file scaricato non è integro (verifica SHA-256 non riuscita). Riprova."))
     os.replace(tmp, dest)
     return dest
 
@@ -195,7 +196,7 @@ def apply_update(path, relaunch=True, new_version=""):
         bundle = mac_bundle_path()
         parent = os.path.dirname(bundle)
         if not (os.access(parent, os.W_OK) and os.access(bundle, os.W_OK)):
-            raise PermissionError(f"non hai i permessi per sostituire «{bundle}»")
+            raise PermissionError(T("non hai i permessi per sostituire «{0}»", bundle))
         script = os.path.join(download_dir(), "applica-aggiornamento.sh")
         with open(script, "w", encoding="utf-8") as fh:
             fh.write(MAC_SCRIPT)

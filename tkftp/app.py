@@ -52,9 +52,9 @@ RIGHE_BENVENUTO = (
 )
 
 LOG_COLORS = {"status": "#cbd5e1", "cmd": "#f2b453", "resp": "#86efac", "error": "#fca5a5"}
-LOG_LABEL = {"status": "Stato", "cmd": "Comando", "resp": "Risposta", "error": "Errore"}
-QUICK_PROTOCOLS = [("ftp", "FTP"), ("ftps", "FTPS"), ("ftps-implicit", "FTPS impl."), ("sftp", "SFTP"),
-                   ("ftp-plain", "FTP chiaro")]
+LOG_LABEL = {"status": T("Stato"), "cmd": T("Comando"), "resp": T("Risposta"), "error": T("Errore")}
+QUICK_PROTOCOLS = [("ftp", "FTP"), ("ftps", "FTPS"), ("ftps-implicit", T("FTPS impl.")), ("sftp", "SFTP"),
+                   ("ftp-plain", T("FTP chiaro"))]
 
 
 class MainWindow(QMainWindow):
@@ -157,7 +157,7 @@ class MainWindow(QMainWindow):
         col = QVBoxLayout()
         col.setSpacing(0)
         col.addWidget(QLabel(APP_TITLE, objectName="brand"))
-        col.addWidget(QLabel(f"Versione {VERSION}", objectName="ver"))
+        col.addWidget(QLabel(T("Versione {0}", VERSION), objectName="ver"))
         hl.addLayout(col)
         hl.addSpacing(14)
 
@@ -165,57 +165,57 @@ class MainWindow(QMainWindow):
         ql = QHBoxLayout(qc)
         ql.setContentsMargins(10, 7, 7, 7)
         ql.setSpacing(6)
-        self.qc_label = QLabel("CONNESSIONE RAPIDA", objectName="qcl")
+        self.qc_label = QLabel(T("CONNESSIONE RAPIDA"), objectName="qcl")
         ql.addWidget(self.qc_label)
         self.qc_proto = QComboBox(objectName="qc")
         for k, lab in QUICK_PROTOCOLS:
             self.qc_proto.addItem(lab, k)
         self.qc_proto.setFixedWidth(104)
-        self.qc_proto.setToolTip("Protocollo")
+        self.qc_proto.setToolTip(T("Protocollo"))
         self.qc_host = QLineEdit(objectName="qc")
-        self.qc_host.setPlaceholderText("Indirizzo del server")
-        self.qc_host.setToolTip("Es. ftp.miosito.it, oppure sftp://utente@host:porta/cartella")
+        self.qc_host.setPlaceholderText(T("Indirizzo del server"))
+        self.qc_host.setToolTip(T("Es. ftp.miosito.it, oppure sftp://utente@host:porta/cartella"))
         self.qc_host.setMinimumWidth(100)
         hist = list(self.settings.value("quick_hosts", []) or [])
         comp = QCompleter(hist, self)
         comp.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
         self.qc_host.setCompleter(comp)
         self.qc_user = QLineEdit(objectName="qc")
-        self.qc_user.setPlaceholderText("Utente")
+        self.qc_user.setPlaceholderText(T("Utente"))
         self.qc_user.setFixedWidth(90)
         self.qc_pass = QLineEdit(objectName="qc")
-        self.qc_pass.setPlaceholderText("Password")
+        self.qc_pass.setPlaceholderText(T("Password"))
         self.qc_pass.setEchoMode(QLineEdit.EchoMode.Password)
         self.qc_pass.setFixedWidth(90)
         self.qc_port = QLineEdit(objectName="qc")
-        self.qc_port.setPlaceholderText("Porta")
+        self.qc_port.setPlaceholderText(T("Porta"))
         self.qc_port.setFixedWidth(56)
         for w in (self.qc_proto, self.qc_host, self.qc_user, self.qc_pass, self.qc_port):
             ql.addWidget(w, 1 if w is self.qc_host else 0)
         for w in (self.qc_host, self.qc_user, self.qc_pass, self.qc_port):
             w.returnPressed.connect(self.quick_connect)
-        self.qc_go = text_btn("plug", "Connetti", self.quick_connect, "#fff", "accent")
+        self.qc_go = text_btn("plug", T("Connetti"), self.quick_connect, "#fff", "accent")
         self.qc_go.setMinimumHeight(32)
         ql.addWidget(self.qc_go)
         hl.addWidget(qc, 1)
         hl.addSpacing(6)
 
-        self.update_btn = text_btn("refresh", "Aggiorna", self.show_update_dialog, "#fff", "accent")
+        self.update_btn = text_btn("refresh", T("Aggiorna"), self.show_update_dialog, "#fff", "accent")
         self.update_btn.hide()
         hl.addWidget(self.update_btn)
-        self.siti_btn = text_btn("server", "Siti", self.open_sites, "#fff", "ghost", "Gestore siti (Ctrl+S)")
+        self.siti_btn = text_btn("server", T("Siti"), self.open_sites, "#fff", "ghost", T("Gestore siti (Ctrl+S)"))
         hl.addWidget(self.siti_btn)
-        self.fz_btn = text_btn("swap", "Importa / esporta", None, "#fff", "ghost", "Importa ed esporta i siti con altri programmi FTP")
+        self.fz_btn = text_btn("swap", T("Importa / esporta"), None, "#fff", "ghost", T("Importa ed esporta i siti con altri programmi FTP"))
         m = QMenu(self)
-        m.addAction(QAction(ic("import", NAVY, 16), "Importa dal programma FTP installato", self, triggered=self.import_installed))
-        m.addAction(QAction(ic("open", NAVY, 16), "Importa un file sitemanager.xml…", self, triggered=self.import_file))
+        m.addAction(QAction(ic("import", NAVY, 16), T("Importa dal programma FTP installato"), self, triggered=self.import_installed))
+        m.addAction(QAction(ic("open", NAVY, 16), T("Importa un file sitemanager.xml…"), self, triggered=self.import_file))
         m.addSeparator()
-        m.addAction(QAction(ic("export", NAVY, 16), "Esporta siti in file .xml…", self, triggered=self.export_file))
+        m.addAction(QAction(ic("export", NAVY, 16), T("Esporta siti in file .xml…"), self, triggered=self.export_file))
         m.addSeparator()
-        m.addAction(QAction(ic("share", NAVY, 16), "Siti condivisi col telefono…", self, triggered=self.open_settings))
+        m.addAction(QAction(ic("share", NAVY, 16), T("Siti condivisi col telefono…"), self, triggered=self.open_settings))
         self.fz_btn.setMenu(m)
         hl.addWidget(self.fz_btn)
-        lingua_btn = tool_btn("globe", "Lingua", None, "#ffffff", "ghost")
+        lingua_btn = tool_btn("globe", T("Lingua"), None, "#ffffff", "ghost")
         ml = QMenu(self)
         attuale = lingua.scelta(self.settings)
         for codice, nome in (("auto", T("Automatica")),) + lingua.LINGUE:
@@ -225,8 +225,8 @@ class MainWindow(QMainWindow):
         lingua_btn.setMenu(ml)
         lingua_btn.setStyleSheet("QPushButton::menu-indicator { image: none; width: 0px; }")
         hl.addWidget(lingua_btn)
-        hl.addWidget(tool_btn("gear", "Impostazioni", self.open_settings, "#ffffff", "ghost"))
-        hl.addWidget(tool_btn("info", "Informazioni" if da_store() else "Informazioni e aggiornamenti", self.act_about,
+        hl.addWidget(tool_btn("gear", T("Impostazioni"), self.open_settings, "#ffffff", "ghost"))
+        hl.addWidget(tool_btn("info", T("Informazioni") if da_store() else T("Informazioni e aggiornamenti"), self.act_about,
                               "#ffffff", "ghost"))
         for b in header.findChildren(QPushButton):
             if b.objectName() == "ghost" and not b.text():
@@ -305,10 +305,10 @@ class MainWindow(QMainWindow):
         self.tab_group = QButtonGroup(self)
         self.tab_group.setExclusive(True)
         self.tabs = {}
-        for i, (key, icon_name, label) in enumerate((("coda", "swap", "Coda"), ("falliti", "alert", "Non riusciti"),
-                                                     ("completati", "check", "Completati"),
-                                                     ("modifica", "edit", "In modifica"),
-                                                     ("registro", "terminal", "Registro"))):
+        for i, (key, icon_name, label) in enumerate((("coda", "swap", T("Coda")), ("falliti", "alert", T("Non riusciti")),
+                                                     ("completati", "check", T("Completati")),
+                                                     ("modifica", "edit", T("In modifica")),
+                                                     ("registro", "terminal", T("Registro")))):
             b = QPushButton(label, objectName="tab")
             b.setCheckable(True)
             b.setIcon(ic(icon_name, GRAY_500, 16))
@@ -319,12 +319,12 @@ class MainWindow(QMainWindow):
             bar.addWidget(b)
             self.tabs[key] = (b, label)
         bar.addStretch(1)
-        self.b_retry = text_btn("retry", "Riprova", self._retry_failed, NAVY, "", "Rimetti in coda i non riusciti")
-        self.b_cancel_all = text_btn("stop", "Annulla tutto", self._cancel_all, NAVY, "danger")
-        self.b_clear = text_btn("broom", "Pulisci", self._clear_tab, NAVY, "", "Togli dalla lista")
-        self.b_stop_edit = text_btn("close", "Smetti di seguire", self._stop_edit, NAVY, "")
-        self.b_upload_edit = text_btn("upload", "Carica ora", self._upload_edit_now, NAVY, "")
-        self.b_clear_log = text_btn("broom", "Svuota", lambda: self.log_view.clear(), NAVY, "")
+        self.b_retry = text_btn("retry", T("Riprova"), self._retry_failed, NAVY, "", T("Rimetti in coda i non riusciti"))
+        self.b_cancel_all = text_btn("stop", T("Annulla tutto"), self._cancel_all, NAVY, "danger")
+        self.b_clear = text_btn("broom", T("Pulisci"), self._clear_tab, NAVY, "", T("Togli dalla lista"))
+        self.b_stop_edit = text_btn("close", T("Smetti di seguire"), self._stop_edit, NAVY, "")
+        self.b_upload_edit = text_btn("upload", T("Carica ora"), self._upload_edit_now, NAVY, "")
+        self.b_clear_log = text_btn("broom", T("Svuota"), lambda: self.log_view.clear(), NAVY, "")
         for b in (self.b_retry, self.b_cancel_all, self.b_clear, self.b_upload_edit, self.b_stop_edit, self.b_clear_log):
             b.setMinimumHeight(32)
             bar.addWidget(b)
@@ -332,8 +332,8 @@ class MainWindow(QMainWindow):
 
         self.bstack = QStackedWidget()
         self.qviews = {}
-        hints = {"coda": "Nessun trasferimento in coda · trascina i file da un pannello all'altro",
-                 "falliti": "Nessun trasferimento non riuscito", "completati": "Ancora nessun trasferimento completato"}
+        hints = {"coda": T("Nessun trasferimento in coda · trascina i file da un pannello all'altro"),
+                 "falliti": T("Nessun trasferimento non riuscito"), "completati": T("Ancora nessun trasferimento completato")}
         for key in ("coda", "falliti", "completati"):
             qv = HintTreeView(hints[key])
             qm = QueueModel(self.tm, key, qv)
@@ -358,9 +358,9 @@ class MainWindow(QMainWindow):
             h.setSectionResizeMode(4, QHeaderView.ResizeMode.Interactive)
             self.qviews[key] = (qv, qm)
             self.bstack.addWidget(qv)
-        self.edit_view = HintTreeWidget("Fai doppio clic su un file del server per modificarlo: quando lo salvi, "
-                                        "tk-ftp lo ricarica da solo")
-        self.edit_view.setHeaderLabels(["FILE", "SERVER", "STATO", "COPIA LOCALE"])
+        self.edit_view = HintTreeWidget(T("Fai doppio clic su un file del server per modificarlo: quando lo salvi, "
+                                        "tk-ftp lo ricarica da solo"))
+        self.edit_view.setHeaderLabels([T("FILE"), T("SERVER"), T("STATO"), T("COPIA LOCALE")])
         self.edit_view.setRootIsDecorated(False)
         self.edit_view.setAlternatingRowColors(True)
         self.edit_view.header().resizeSection(0, 240)
@@ -489,7 +489,7 @@ class MainWindow(QMainWindow):
         is_key = site.logon == "key"
         self.session = RemoteSession(site, "" if is_key else password, password if is_key else "", self._log_thread)
         self._log_thread("status", f"— {site.title} ({PROTOCOL_SHORT.get(site.protocol)}) —")
-        self.remote_pane.show_busy(f"Connessione a {site.title}…")
+        self.remote_pane.show_busy(T("Connessione a {0}…", site.title))
         self._connect_attempt()
 
     def _connect_attempt(self):
@@ -509,7 +509,7 @@ class MainWindow(QMainWindow):
         if site.local_dir and os.path.isdir(site.local_dir):
             self.local_pane.load(site.local_dir)
         self.setWindowTitle(f"{APP_TITLE} — {site.title}")
-        self.status(f"Connesso a {site.title}")
+        self.status(T("Connesso a {0}", site.title))
 
     def _connect_failed(self, sess, exc):
         if sess is not self.session:
@@ -530,18 +530,18 @@ class MainWindow(QMainWindow):
                 return self._connect_attempt()
             return self.disconnect()
         if isinstance(exc, remote.PlainQuestion):
-            if tk_choice(self, "Connessione non protetta",
-                         f"{exc.host} non accetta connessioni protette (TLS): utente, password e file viaggerebbero "
-                         "in chiaro e chi è sulla stessa rete potrebbe leggerli.\n\nContinuo lo stesso? La scelta "
-                         "vale per questo server.", [("Annulla", "ghost"), ("Continua in chiaro", "accent")],
+            if tk_choice(self, T("Connessione non protetta"),
+                         T("{0} non accetta connessioni protette (TLS): utente, password e file "
+                           "viaggerebbero in chiaro e chi è sulla stessa rete potrebbe leggerli.\n\nContinuo "
+                           "lo stesso? La scelta vale per questo server.", exc.host), [(T("Annulla"), "ghost"), (T("Continua in chiaro"), "accent")],
                          "warn") == 1:
                 exc.accept()
                 return self._connect_attempt()
             return self.disconnect()
         if isinstance(exc, remote.NeedPassword):
             phrase = exc.kind == "passphrase"
-            r = tk_input(self, "Frase della chiave" if phrase else "Password", str(exc), "", "Connetti", password=True,
-                         remember=None if self.quick else ("Ricorda la frase" if phrase else "Ricorda la password"),
+            r = tk_input(self, T("Frase della chiave") if phrase else T("Password"), str(exc), "", T("Connetti"), password=True,
+                         remember=None if self.quick else (T("Ricorda la frase") if phrase else T("Ricorda la password")),
                          kind="key" if phrase else "lock")
             if r is None:
                 return self.disconnect()
@@ -562,9 +562,9 @@ class MainWindow(QMainWindow):
         msg = remote.friendly_error(exc)
         self._log_thread("error", msg)
         if isinstance(exc, remote.AuthError) and site.logon in ("normal", "ask"):
-            r = tk_input(self, "Accesso negato", f"{msg}\nRiprova con un'altra password per {site.user}@{site.host}:",
-                         "", "Riprova", password=True,
-                         remember=None if self.quick else "Ricorda la password", kind="lock")
+            r = tk_input(self, T("Accesso negato"), T("{0}\nRiprova con un'altra password per {1}@{2}:", msg, site.user, site.host),
+                         "", T("Riprova"), password=True,
+                         remember=None if self.quick else T("Ricorda la password"), kind="lock")
             if r is not None:
                 text, keep = r if isinstance(r, tuple) else (r, False)
                 sess.password = text
@@ -576,7 +576,7 @@ class MainWindow(QMainWindow):
                 return self._connect_attempt()
             return self.disconnect()
         self.disconnect()
-        tk_warn(self, f"Connessione a {site.title} non riuscita", msg)
+        tk_warn(self, T("Connessione a {0} non riuscita", site.title), msg)
 
     def disconnect(self, silent=False):
         if self.session is not None:
@@ -588,7 +588,7 @@ class MainWindow(QMainWindow):
         self.setWindowTitle(APP_TITLE)
         self._refresh_recent()
         if not silent:
-            self.status("Disconnesso")
+            self.status(T("Disconnesso"))
 
     def save_quick_site(self):
         if not self.site:
@@ -597,7 +597,7 @@ class MainWindow(QMainWindow):
         self.store.upsert(s, self.session.password or None if self.session else None)
         self.quick = False
         self.remote_pane.btn_save_site.hide()
-        self.status(f"«{s.title}» salvato nel gestore siti")
+        self.status(T("«{0}» salvato nel gestore siti", s.title))
 
     def _refresh_recent(self):
         sites = self.store.recent(6) or sorted(self.store.sites, key=lambda s: s.title.lower())[:6]
@@ -628,7 +628,7 @@ class MainWindow(QMainWindow):
                 self.remote_list(fallback)
                 return
             if not tree_only:
-                self.remote_pane.footer.setText(f"Non riesco ad aprire {path}: {msg}")
+                self.remote_pane.footer.setText(T("Non riesco ad aprire {0}: {1}", path, msg))
                 self.remote_pane.path_edit.setText(self.remote_pane.path)
         sess.submit(lambda c: c.listdir(path), self.bridge.wrap(ok), self.bridge.wrap(err))
 
@@ -658,7 +658,7 @@ class MainWindow(QMainWindow):
 
     def upload_paths(self, paths, remote_dir=None):
         if not self.connected:
-            tk_info(self, APP_TITLE, "Prima collegati a un server: poi puoi caricare i file.")
+            tk_info(self, APP_TITLE, T("Prima collegati a un server: poi puoi caricare i file."))
             return
         remote_dir = remote_dir or self.remote_pane.path
         site, pw, pp = self._creds()
@@ -675,7 +675,7 @@ class MainWindow(QMainWindow):
         if items:
             self.tm.add(items)
             self.show_tab("coda")
-            self.status(f"{conta(len(items), 'elemento', 'elementi')} in coda per il caricamento")
+            self.status(T("{0} in coda per il caricamento", conta(len(items), 'elemento', 'elementi')))
 
     def download_entries(self, entries, local_dir=None):
         """entries = [(percorso remoto, Entry)]"""
@@ -683,7 +683,7 @@ class MainWindow(QMainWindow):
             return
         local_dir = local_dir or self.local_pane.path
         if not local_dir:
-            tk_info(self, APP_TITLE, "Scegli prima una cartella del computer a sinistra.")
+            tk_info(self, APP_TITLE, T("Scegli prima una cartella del computer a sinistra."))
             return
         site, pw, pp = self._creds()
         items = []
@@ -693,7 +693,7 @@ class MainWindow(QMainWindow):
         if items:
             self.tm.add(items)
             self.show_tab("coda")
-            self.status(f"{conta(len(items), 'elemento', 'elementi')} in coda per lo scaricamento")
+            self.status(T("{0} in coda per lo scaricamento", conta(len(items), 'elemento', 'elementi')))
 
     def _drag_out(self, payload):
         """Trascinamento dal pannello del server verso Esplora file/Finder: al rilascio scarica i file (e le cartelle)
@@ -717,7 +717,7 @@ class MainWindow(QMainWindow):
                                         force="overwrite", tag=tag))
         self.tm.add(items)
         self.show_tab("coda")
-        self.status(f"Scarico {conta(len(items), 'elemento trascinato', 'elementi trascinati')}…", 0)
+        self.status(T("Scarico {0}…", conta(len(items), 'elemento trascinato', 'elementi trascinati')), 0)
         loop = QEventLoop()
         t = QTimer(interval=150)
         t.timeout.connect(lambda: loop.quit() if not self.tm.group_pending(tag) else None)
@@ -725,8 +725,8 @@ class MainWindow(QMainWindow):
         loop.exec()
         t.stop()
         bad = [it for it in self.tm.group_items(tag) if it.status != transfers.DONE]
-        self.status(f"Trascinamento: {conta(len(bad), 'file non riuscito', 'file non riusciti')}" if bad
-                    else "Trascinamento: file pronti, li copia Esplora file")
+        self.status(T("Trascinamento: {0}", conta(len(bad), 'file non riuscito', 'file non riusciti')) if bad
+                    else T("Trascinamento: file pronti, li copia Esplora file"))
         return [p for p in out if os.path.exists(p)]
 
     def _ask_overwrite_thread(self, item, src, dst):
@@ -775,8 +775,8 @@ class MainWindow(QMainWindow):
         self.show_tab("coda")
 
     def _cancel_all(self):
-        if self.tm.pending_count() and tk_choice(self, "Annullare tutto?", "I trasferimenti in corso e in coda si fermano.",
-                                                 [("No", "ghost"), ("Annulla tutto", "accent")], "warn") == 1:
+        if self.tm.pending_count() and tk_choice(self, T("Annullare tutto?"), T("I trasferimenti in corso e in coda si fermano."),
+                                                 [(T("No"), "ghost"), (T("Annulla tutto"), "accent")], "warn") == 1:
             self.tm.cancel_all()
             self._tm_dirty.set()
 
@@ -798,17 +798,17 @@ class MainWindow(QMainWindow):
             return
         m = QMenu(self)
         if any(it.status in (transfers.WAITING, transfers.RUNNING) for it in items):
-            m.addAction(QAction(ic("stop", NAVY, 16), "Annulla", self,
+            m.addAction(QAction(ic("stop", NAVY, 16), T("Annulla"), self,
                                 triggered=lambda: [self.tm.cancel(it) for it in items]))
         if any(it.status in (transfers.FAILED, transfers.CANCELLED, transfers.SKIPPED) for it in items):
-            m.addAction(QAction(ic("retry", NAVY, 16), "Riprova", self,
+            m.addAction(QAction(ic("retry", NAVY, 16), T("Riprova"), self,
                                 triggered=lambda: ([self.tm.retry(it) for it in items], self._tm_dirty.set())))
-        m.addAction(QAction(ic("folder", NAVY, 16), "Mostra il file sul computer", self,
+        m.addAction(QAction(ic("folder", NAVY, 16), T("Mostra il file sul computer"), self,
                             triggered=lambda: reveal(items[0].local) if os.path.exists(items[0].local)
                             else open_path(os.path.dirname(items[0].local))))
         if any(it.status not in (transfers.RUNNING,) for it in items):
             m.addSeparator()
-            m.addAction(QAction(ic("broom", NAVY, 16), "Togli dalla lista", self,
+            m.addAction(QAction(ic("broom", NAVY, 16), T("Togli dalla lista"), self,
                                 triggered=lambda: (self.tm.remove(items), self._tm_dirty.set())))
         m.exec(qv.viewport().mapToGlobal(pos))
 
@@ -817,21 +817,21 @@ class MainWindow(QMainWindow):
         if not self.connected:
             return
         if ask_script and is_dangerous(entry.name) and tk_choice(
-                self, "È un programma o uno script",
-                f"«{entry.name}» è un file che il computer può eseguire. tk-ftp lo apre solo come testo, nel tuo "
-                "editor (mai eseguito). Continuo?", [("Annulla", "ghost"), ("Apri come testo", "accent")], "warn") != 1:
+                self, T("È un programma o uno script"),
+                T("«{0}» è un file che il computer può eseguire. tk-ftp lo apre solo come testo, nel tuo "
+                  "editor (mai eseguito). Continuo?", entry.name), [(T("Annulla"), "ghost"), (T("Apri come testo"), "accent")], "warn") != 1:
             return
         site, pw, pp = self._creds()
         local = editwatch.local_copy_path(site, path)
         w = self.edits.get(local)
         if w is not None and w.busy:
-            self.status(f"«{entry.name}» si sta già caricando sul server")
+            self.status(T("«{0}» si sta già caricando sul server", entry.name))
             return
         if w is not None and w.dirty:
-            r = tk_choice(self, "Modifiche non caricate",
-                          f"La tua copia di «{entry.name}» ha modifiche che non sono ancora sul server. Se lo riscarico "
-                          "dal server le perdi.", [("Annulla", "ghost"), ("Riscarica dal server", "ghost"),
-                                                   ("Apri la mia copia", "accent")], "warn")
+            r = tk_choice(self, T("Modifiche non caricate"),
+                          T("La tua copia di «{0}» ha modifiche che non sono ancora sul server. Se lo "
+                            "riscarico dal server le perdi.", entry.name), [(T("Annulla"), "ghost"), (T("Riscarica dal server"), "ghost"),
+                                                   (T("Apri la mia copia"), "accent")], "warn")
             if r == 2:
                 self._reopen_edit_file(w)
             if r != 1:
@@ -842,21 +842,21 @@ class MainWindow(QMainWindow):
         self._edit_items[it.id] = editwatch.Watched(local, path, site, pw, pp)
         self._edit_items[it.id].opening = True
         self.tm.add([it])
-        self.status(f"Apro «{entry.name}» per modificarlo…")
+        self.status(T("Apro «{0}» per modificarlo…", entry.name))
 
     def _edit_transfer_done(self, w, item):
         after = item.remote_after
         if getattr(w, "opening", False):
             if item.status != transfers.DONE:
-                tk_warn(self, APP_TITLE, f"Non riesco ad aprire «{w.name}»:\n{item.error or 'scaricamento annullato'}")
+                tk_warn(self, APP_TITLE, T("Non riesco ad aprire «{0}»:\n{1}", w.name, item.error or T('scaricamento annullato')))
                 return
             w.opening = False
             w = self.edits.add(editwatch.Watched(w.local, w.remote, w.site, w.password, w.passphrase))
             w.always = self.edits.get(w.local).always
             w.remote_sig = (after.size, after.mtime) if after is not None else (item.done, item.mtime)
             self._reopen_edit_file(w)
-            w.state = "Aperto nell'editor"
-            self.status(f"«{w.name}» aperto: quando lo salvi, tk-ftp lo ricarica sul server")
+            w.state = T("Aperto nell'editor")
+            self.status(T("«{0}» aperto: quando lo salvi, tk-ftp lo ricarica sul server", w.name))
         else:
             w.busy = False
             if item.status == transfers.DONE:
@@ -864,25 +864,25 @@ class MainWindow(QMainWindow):
                 w.dirty = w._sig() != w.base
                 if after is not None:
                     w.remote_sig = (after.size, after.mtime)
-                w.state = f"Caricato alle {time.strftime('%H:%M:%S')}"
-                self.status(f"«{w.name}» ricaricato su {w.site.title}")
+                w.state = T("Caricato alle {0}", time.strftime('%H:%M:%S'))
+                self.status(T("«{0}» ricaricato su {1}", w.name, w.site.title))
             else:
                 # resta da caricare («Carica ora» o il prossimo salvataggio): niente domanda ripetuta ogni secondo
                 self.edits.accept_current(w)
                 w.dirty = True
-                w.state = ("Non caricato: il file sul server è cambiato" if item.status == transfers.SKIPPED and
-                           item.error else f"Caricamento non riuscito: {item.error or 'annullato'}")
+                w.state = (T("Non caricato: il file sul server è cambiato") if item.status == transfers.SKIPPED and
+                           item.error else T("Caricamento non riuscito: {0}", item.error or T('annullato')))
                 self._log_thread("error", f"{w.name}: {w.state}")
         self._refresh_edits()
 
     def _ask_changed_thread(self, item, entry):
         """Dal thread del trasferimento: il file sul server è cambiato dopo che l'hai aperto. Sovrascrivo?"""
-        when = data_ora(entry.mtime) if entry.mtime else "data sconosciuta"
+        when = data_ora(entry.mtime) if entry.mtime else T("data sconosciuta")
         return self.bridge.call_blocking(lambda: tk_choice(
-            self, "Il file sul server è cambiato",
-            f"«{item.name}» su {item.site.title} è stato modificato dopo che l'hai aperto (ora: {human_size(entry.size)}, "
-            f"{when}). Forse l'ha cambiato qualcun altro: se carichi la tua copia, quelle modifiche si perdono.",
-            [("Non caricare", "ghost"), ("Sovrascrivi lo stesso", "accent")], "warn") == 1)
+            self, T("Il file sul server è cambiato"),
+            T("«{0}» su {1} è stato modificato dopo che l'hai aperto (ora: {2}, {3}). Forse l'ha cambiato "
+              "qualcun altro: se carichi la tua copia, quelle modifiche si perdono.", item.name, item.site.title, human_size(entry.size), when),
+            [(T("Non caricare"), "ghost"), (T("Sovrascrivi lo stesso"), "accent")], "warn") == 1)
 
     def _poll_edits(self):
         for w in self.edits.poll():
@@ -899,13 +899,13 @@ class MainWindow(QMainWindow):
             else:
                 self.edits.accept_current(w)
                 w.dirty = True
-                w.state = "Modificato, non caricato"
+                w.state = T("Modificato, non caricato")
                 self._refresh_edits()
 
     def _upload_edit(self, w):
         w.busy = True
         w.pending_sig = w._sig()
-        w.state = "Caricamento…"
+        w.state = T("Caricamento…")
         it = transfers.Item("up", w.local, w.remote, w.site, w.password, w.passphrase, os.path.getsize(w.local),
                             force="overwrite")
         it.expect = getattr(w, "remote_sig", None)  # se sul server non è più quello scaricato: si chiede
@@ -938,14 +938,13 @@ class MainWindow(QMainWindow):
         try:
             open_in_editor(w.local, self.settings.value("editor", ""))
         except Exception as exc:  # noqa: BLE001
-            tk_warn(self, APP_TITLE, f"Non riesco ad aprire l'editor:\n{exc}")
+            tk_warn(self, APP_TITLE, T("Non riesco ad aprire l'editor:\n{0}", exc))
 
     def _stop_edit(self):
         w = self._sel_edit()
         if w is None:
             return
-        if w.dirty and tk_choice(self, "Modifiche non caricate", f"«{w.name}» ha modifiche non ancora sul server. "
-                                 "Smetto di seguirlo lo stesso?", [("No", "ghost"), ("Sì, smetti", "accent")], "warn") != 1:
+        if w.dirty and tk_choice(self, T("Modifiche non caricate"), T("«{0}» ha modifiche non ancora sul server. Smetto di seguirlo lo stesso?", w.name), [(T("No"), "ghost"), (T("Sì, smetti"), "accent")], "warn") != 1:
             return
         self.edits.remove(w)
         self._refresh_edits()
@@ -983,35 +982,35 @@ class MainWindow(QMainWindow):
         sel = self.local_pane.selected_paths()
         m = QMenu(self)
         if sel:
-            a = QAction(ic("upload", ACCENT_D, 16), "Carica sul server", self,
+            a = QAction(ic("upload", ACCENT_D, 16), T("Carica sul server"), self,
                         triggered=lambda: self.upload_paths([p for p, _ in sel]))
             a.setEnabled(self.connected)
             m.addAction(a)
             if len(sel) == 1:
-                m.addAction(QAction(ic("open", NAVY, 16), "Apri", self, triggered=lambda: open_path(sel[0][0])))
-                m.addAction(QAction(ic("folder", NAVY, 16), "Mostra nella cartella", self,
+                m.addAction(QAction(ic("open", NAVY, 16), T("Apri"), self, triggered=lambda: open_path(sel[0][0])))
+                m.addAction(QAction(ic("folder", NAVY, 16), T("Mostra nella cartella"), self,
                                     triggered=lambda: reveal(sel[0][0])))
             m.addSeparator()
-        m.addAction(QAction(ic("folder-plus", NAVY, 16), "Nuova cartella", self, triggered=self.local_mkdir))
+        m.addAction(QAction(ic("folder-plus", NAVY, 16), T("Nuova cartella"), self, triggered=self.local_mkdir))
         if len(sel) == 1:
-            m.addAction(QAction(ic("edit", NAVY, 16), "Rinomina (F2)", self, triggered=self.local_rename))
+            m.addAction(QAction(ic("edit", NAVY, 16), T("Rinomina (F2)"), self, triggered=self.local_rename))
         if sel:
-            m.addAction(QAction(ic("trash", "#b91c1c", 16), "Sposta nel cestino (Canc)", self, triggered=self.local_delete))
+            m.addAction(QAction(ic("trash", "#b91c1c", 16), T("Sposta nel cestino (Canc)"), self, triggered=self.local_delete))
             m.addSeparator()
-            m.addAction(QAction(ic("copy", NAVY, 16), "Copia percorso", self,
+            m.addAction(QAction(ic("copy", NAVY, 16), T("Copia percorso"), self,
                                 triggered=lambda: QGuiApplication.clipboard().setText("\n".join(p for p, _ in sel))))
-        m.addAction(QAction(ic("refresh", NAVY, 16), "Aggiorna (F5)", self, triggered=self.local_pane.refresh))
+        m.addAction(QAction(ic("refresh", NAVY, 16), T("Aggiorna (F5)"), self, triggered=self.local_pane.refresh))
         m.exec(self.local_pane.view.viewport().mapToGlobal(pos))
 
     def local_mkdir(self):
         if not self.local_pane.path:
             return
-        name = tk_input(self, "Nuova cartella", f"Dentro {self.local_pane.path}", "Nuova cartella", "Crea")
+        name = tk_input(self, T("Nuova cartella"), T("Dentro {0}", self.local_pane.path), T("Nuova cartella"), T("Crea"))
         if name and name.strip():
             try:
                 os.mkdir(os.path.join(self.local_pane.path, name.strip()))
             except OSError as exc:
-                tk_warn(self, APP_TITLE, f"Non riesco a creare la cartella:\n{exc.strerror or exc}")
+                tk_warn(self, APP_TITLE, T("Non riesco a creare la cartella:\n{0}", exc.strerror or exc))
             self.local_pane.refresh()
 
     def local_rename(self):
@@ -1019,16 +1018,16 @@ class MainWindow(QMainWindow):
         if len(sel) != 1:
             return
         path, e = sel[0]
-        name = tk_input(self, "Rinomina", f"Nuovo nome per «{e.name}»", e.name, "Rinomina")
+        name = tk_input(self, T("Rinomina"), T("Nuovo nome per «{0}»", e.name), e.name, T("Rinomina"))
         if name and name.strip() and name.strip() != e.name:
             dst = os.path.join(os.path.dirname(path), name.strip())
             if os.path.exists(dst) and name.strip().lower() != e.name.lower():
-                tk_warn(self, APP_TITLE, f"Nella cartella c'è già «{name.strip()}»: scegli un altro nome.")
+                tk_warn(self, APP_TITLE, T("Nella cartella c'è già «{0}»: scegli un altro nome.", name.strip()))
                 return
             try:
                 os.rename(path, dst)  # sul Mac sostituirebbe in silenzio un file che c'è già: controllato sopra
             except OSError as exc:
-                tk_warn(self, APP_TITLE, f"Non riesco a rinominare:\n{exc.strerror or exc}")
+                tk_warn(self, APP_TITLE, T("Non riesco a rinominare:\n{0}", exc.strerror or exc))
             self.local_pane.refresh()
 
     def local_delete(self):
@@ -1036,11 +1035,11 @@ class MainWindow(QMainWindow):
         sel = self.local_pane.selected_paths()
         if not sel:
             return
-        what = f"«{sel[0][1].name}»" if len(sel) == 1 else conta(len(sel), "elemento", "elementi")
-        if tk_choice(self, "Spostare nel cestino?", 
-                     f"{what} dal computer (puoi recuperarlo dal cestino)." if len(sel) == 1 else
-                     f"{what} dal computer (puoi recuperarli dal cestino).",
-                     [("Annulla", "ghost"), ("Sposta nel cestino", "accent")], "warn") != 1:
+        what = T("«{0}»", sel[0][1].name) if len(sel) == 1 else conta(len(sel), "elemento", "elementi")
+        if tk_choice(self, T("Spostare nel cestino?"), 
+                     T("{0} dal computer (puoi recuperarlo dal cestino).", what) if len(sel) == 1 else
+                     T("{0} dal computer (puoi recuperarli dal cestino).", what),
+                     [(T("Annulla"), "ghost"), (T("Sposta nel cestino"), "accent")], "warn") != 1:
             return
         bad = []
         for p, _e in sel:
@@ -1048,7 +1047,7 @@ class MainWindow(QMainWindow):
             if not (r[0] if isinstance(r, tuple) else r):
                 bad.append(os.path.basename(p))
         if bad:
-            tk_warn(self, APP_TITLE, "Non riesco a spostare nel cestino:" + "\n" + "\n".join(bad))
+            tk_warn(self, APP_TITLE, T("Non riesco a spostare nel cestino:") + "\n" + "\n".join(bad))
         self.local_pane.refresh()
 
     def _drop_on_local(self, data, target):
@@ -1094,24 +1093,24 @@ class MainWindow(QMainWindow):
         files = [(p, e) for p, e in sel if not e.is_dir]
         m = QMenu(self)
         if sel:
-            m.addAction(QAction(ic("download", "#2563eb", 16), "Scarica", self, triggered=lambda: self.download_entries(sel)))
+            m.addAction(QAction(ic("download", "#2563eb", 16), T("Scarica"), self, triggered=lambda: self.download_entries(sel)))
             if len(files) == 1 and len(sel) == 1:
-                m.addAction(QAction(ic("edit", ACCENT_D, 16), "Modifica al volo", self,
+                m.addAction(QAction(ic("edit", ACCENT_D, 16), T("Modifica al volo"), self,
                                     triggered=lambda: self.edit_remote(*files[0])))
             m.addSeparator()
-        m.addAction(QAction(ic("folder-plus", NAVY, 16), "Nuova cartella", self, triggered=self.remote_mkdir))
-        m.addAction(QAction(ic("file-plus", NAVY, 16), "Nuovo file", self, triggered=self.remote_new_file))
+        m.addAction(QAction(ic("folder-plus", NAVY, 16), T("Nuova cartella"), self, triggered=self.remote_mkdir))
+        m.addAction(QAction(ic("file-plus", NAVY, 16), T("Nuovo file"), self, triggered=self.remote_new_file))
         if len(sel) == 1:
-            m.addAction(QAction(ic("edit", NAVY, 16), "Rinomina (F2)", self, triggered=self.remote_rename))
+            m.addAction(QAction(ic("edit", NAVY, 16), T("Rinomina (F2)"), self, triggered=self.remote_rename))
         if sel:
-            m.addAction(QAction(ic("lock", NAVY, 16), "Permessi…", self, triggered=self.remote_chmod))
-            m.addAction(QAction(ic("trash", "#b91c1c", 16), "Elimina (Canc)", self, triggered=self.remote_delete))
+            m.addAction(QAction(ic("lock", NAVY, 16), T("Permessi…"), self, triggered=self.remote_chmod))
+            m.addAction(QAction(ic("trash", "#b91c1c", 16), T("Elimina (Canc)"), self, triggered=self.remote_delete))
             m.addSeparator()
-            m.addAction(QAction(ic("copy", NAVY, 16), "Copia percorso", self,
+            m.addAction(QAction(ic("copy", NAVY, 16), T("Copia percorso"), self,
                                 triggered=lambda: QGuiApplication.clipboard().setText("\n".join(p for p, _ in sel))))
-            m.addAction(QAction(ic("link", NAVY, 16), "Copia indirizzo (URL)", self,
+            m.addAction(QAction(ic("link", NAVY, 16), T("Copia indirizzo (URL)"), self,
                                 triggered=lambda: QGuiApplication.clipboard().setText("\n".join(self._url(p) for p, _ in sel))))
-        m.addAction(QAction(ic("refresh", NAVY, 16), "Aggiorna (F5)", self, triggered=self.remote_pane.refresh))
+        m.addAction(QAction(ic("refresh", NAVY, 16), T("Aggiorna (F5)"), self, triggered=self.remote_pane.refresh))
         m.exec(self.remote_pane.view.viewport().mapToGlobal(pos))
 
     def _url(self, path):
@@ -1124,15 +1123,15 @@ class MainWindow(QMainWindow):
     def remote_mkdir(self):
         if not self.connected:
             return
-        name = tk_input(self, "Nuova cartella sul server", f"Dentro {self.remote_pane.path}", "nuova-cartella", "Crea")
+        name = tk_input(self, T("Nuova cartella sul server"), T("Dentro {0}", self.remote_pane.path), T("nuova-cartella"), T("Crea"))
         if name and name.strip():
             p = listing.join(self.remote_pane.path, name.strip())
-            self._remote_job(lambda c: c.mkdir(p), f"Cartella «{name.strip()}» creata")
+            self._remote_job(lambda c: c.mkdir(p), T("Cartella «{0}» creata", name.strip()))
 
     def remote_new_file(self):
         if not self.connected:
             return
-        name = tk_input(self, "Nuovo file sul server", f"Dentro {self.remote_pane.path}", "nuovo.txt", "Crea e modifica")
+        name = tk_input(self, T("Nuovo file sul server"), T("Dentro {0}", self.remote_pane.path), T("nuovo.txt"), T("Crea e modifica"))
         if not name or not name.strip():
             return
         name = name.strip()
@@ -1142,8 +1141,8 @@ class MainWindow(QMainWindow):
         def make(c):
             # mai sopra un file che c'è già: «Nuovo file» lo azzererebbe
             if c.stat(p) is not None:
-                raise remote.RemoteError(f"Sul server c'è già «{name}»: scegli un altro nome (per modificare quello "
-                                         "che c'è, fai doppio clic sul file).")
+                raise remote.RemoteError(T("Sul server c'è già «{0}»: scegli un altro nome (per modificare "
+                                           "quello che c'è, fai doppio clic sul file).", name))
             c.upload(io.BytesIO(b""), p)
 
         def ok(_r):
@@ -1157,12 +1156,12 @@ class MainWindow(QMainWindow):
         if len(sel) != 1 or self.session is None:
             return
         path, e = sel[0]
-        name = tk_input(self, "Rinomina sul server", f"Nuovo nome per «{e.name}»", e.name, "Rinomina")
+        name = tk_input(self, T("Rinomina sul server"), T("Nuovo nome per «{0}»", e.name), e.name, T("Rinomina"))
         if not name or not name.strip() or name.strip() == e.name:
             return
         new = name.strip()
         dst = listing.join(listing.parent(path), new)
-        done = f"«{e.name}» rinominato in «{new}»"
+        done = T("«{0}» rinominato in «{1}»", e.name, new)
         sess = self.session
         if new.lower() == e.name.lower():  # cambia solo maiuscole/minuscole: è lo stesso file
             self._remote_job(lambda c: c.rename(path, dst), done)
@@ -1174,10 +1173,10 @@ class MainWindow(QMainWindow):
             if st is None:
                 return self._remote_job(lambda c: c.rename(path, dst), done)
             if st.is_dir or e.is_dir:
-                return tk_warn(self, APP_TITLE, f"Sul server c'è già «{new}»: scegli un altro nome.")
-            if tk_choice(self, "Il nome è già usato", f"Sul server c'è già un file «{new}» "
-                         f"({human_size(st.size)}). Se rinomini «{e.name}», quello che c'è viene sostituito e si perde.",
-                         [("Annulla", "ghost"), ("Sostituisci", "accent")], "warn") == 1:
+                return tk_warn(self, APP_TITLE, T("Sul server c'è già «{0}»: scegli un altro nome.", new))
+            if tk_choice(self, T("Il nome è già usato"), T("Sul server c'è già un file «{0}» ({1}). Se rinomini «{2}», "
+                                                          "quello che c'è viene sostituito e si perde.", new, human_size(st.size), e.name),
+                         [(T("Annulla"), "ghost"), (T("Sostituisci"), "accent")], "warn") == 1:
                 self._remote_job(lambda c: _rename_over(c, path, dst), done)
         sess.submit(lambda c: c.stat(dst), self.bridge.wrap(exists),
                     self.bridge.wrap(lambda exc: tk_warn(self, APP_TITLE, remote.friendly_error(exc))))
@@ -1186,19 +1185,19 @@ class MainWindow(QMainWindow):
         sel = self.remote_pane.selected_paths()
         if not sel or not self.connected:
             return
-        what = f"«{sel[0][1].name}»" if len(sel) == 1 else conta(len(sel), "elemento", "elementi")
+        what = T("«{0}»", sel[0][1].name) if len(sel) == 1 else conta(len(sel), "elemento", "elementi")
         dirs = any(e.is_dir and not e.is_link for _, e in sel)
         site = self.site
         if not dirs:
-            if tk_choice(self, "Eliminare dal server?", f"{what} da {site.title}. Non si può annullare.",
-                         [("Annulla", "ghost"), ("Elimina", "accent")], "warn") != 1:
+            if tk_choice(self, T("Eliminare dal server?"), T("{0} da {1}. Non si può annullare.", what, site.title),
+                         [(T("Annulla"), "ghost"), (T("Elimina"), "accent")], "warn") != 1:
                 return
-            self.status("Eliminazione in corso…", 0)
+            self.status(T("Eliminazione in corso…"), 0)
             self._remote_job(lambda c: delete_plan(c, [(p, "file") for p, _e in sel]),
-                             f"Eliminato {what}" if len(sel) == 1 else f"Eliminati {what}")
+                             T("Eliminato {0}", what) if len(sel) == 1 else T("Eliminati {0}", what))
             return
         # cartelle: prima si conta cosa c'è dentro (senza seguire i collegamenti), poi si chiede col numero esatto
-        self._scan_then(sel, "Conto gli elementi da eliminare…", lambda plan: self._confirm_delete(plan, what, site))
+        self._scan_then(sel, T("Conto gli elementi da eliminare…"), lambda plan: self._confirm_delete(plan, what, site))
 
     def _scan_then(self, sel, msg, then):
         sess = self.session
@@ -1223,15 +1222,14 @@ class MainWindow(QMainWindow):
     def _confirm_delete(self, plan, what, site):
         files, folders = count_plan(plan)
         links = sum(1 for _p, k in plan if k == "link")
-        detail = f"{conta(files, 'file', 'file')} e {conta(folders, 'cartella', 'cartelle')}" + (
-            f" (di cui {conta(links, 'collegamento', 'collegamenti')}: si toglie solo il collegamento, non quello a cui "
-            "punta)" if links else "")
-        if tk_choice(self, "Eliminare dal server?", f"{what} da {site.title}: in tutto {detail}. Non si può annullare.",
-                     [("Annulla", "ghost"), (f"Elimina {conta(len(plan), 'elemento', 'elementi')}", "accent")],
+        detail = T("{0} e {1}", conta(files, 'file', 'file'), conta(folders, 'cartella', 'cartelle')) + (
+            T(" (di cui {0}: si toglie solo il collegamento, non quello a cui punta)", conta(links, 'collegamento', 'collegamenti')) if links else "")
+        if tk_choice(self, T("Eliminare dal server?"), T("{0} da {1}: in tutto {2}. Non si può annullare.", what, site.title, detail),
+                     [(T("Annulla"), "ghost"), (T("Elimina {0}", conta(len(plan), 'elemento', 'elementi')), "accent")],
                      "warn") != 1:
             return
-        self.status("Eliminazione in corso…", 0)
-        self._remote_job(lambda c: delete_plan(c, plan), f"Eliminati {conta(len(plan), 'elemento', 'elementi')}")
+        self.status(T("Eliminazione in corso…"), 0)
+        self._remote_job(lambda c: delete_plan(c, plan), T("Eliminati {0}", conta(len(plan), 'elemento', 'elementi')))
 
     def remote_chmod(self):
         sel = self.remote_pane.selected_paths()
@@ -1244,20 +1242,19 @@ class MainWindow(QMainWindow):
             return
         octal = dlg.octal.text()
         if not (dlg.recursive.isChecked() and any(e.is_dir and not e.is_link for _, e in sel)):
-            self._remote_job(lambda c: [c.chmod(p, octal) for p, _e in sel], f"Permessi {octal} applicati")
+            self._remote_job(lambda c: [c.chmod(p, octal) for p, _e in sel], T("Permessi {0} applicati", octal))
             return
 
         def confirm(plan):
             # i collegamenti si saltano: il chmod cambierebbe i permessi di quello a cui puntano
             todo = [p for p, k in plan if k != "link"]
             files, folders = count_plan([(p, k) for p, k in plan if k != "link"])
-            if tk_choice(self, "Cambiare i permessi?", f"Permessi {octal} su {conta(files, 'file', 'file')} e "
-                         f"{conta(folders, 'cartella', 'cartelle')}.", [("Annulla", "ghost"), ("Applica", "accent")],
+            if tk_choice(self, T("Cambiare i permessi?"), T("Permessi {0} su {1} e {2}.", octal, conta(files, 'file', 'file'), conta(folders, 'cartella', 'cartelle')), [(T("Annulla"), "ghost"), (T("Applica"), "accent")],
                          "lock") != 1:
                 return
             self._remote_job(lambda c: [c.chmod(p, octal) for p in todo],
-                             f"Permessi {octal} applicati a {conta(len(todo), 'elemento', 'elementi')}")
-        self._scan_then(sel, "Conto gli elementi…", confirm)
+                             T("Permessi {0} applicati a {1}", octal, conta(len(todo), 'elemento', 'elementi')))
+        self._scan_then(sel, T("Conto gli elementi…"), confirm)
 
     def _drop_on_remote(self, data, target):
         if "local" not in data:
@@ -1286,7 +1283,7 @@ class MainWindow(QMainWindow):
             try:
                 logos.update(site, force=force)
             except Exception as exc:  # noqa: BLE001
-                self._log_thread("error", f"Logo di {site.title}: {exc}")
+                self._log_thread("error", T("Logo di {0}: {1}", site.title, exc))
             self.bridge.post(lambda sid=site.id: self._logo_ready(sid))
 
     def request_logo(self, site, force=False):
@@ -1333,24 +1330,25 @@ class MainWindow(QMainWindow):
             n = len(filezilla.read_file(path).sites)
         except Exception:
             return
-        if n and tk_choice(self, "Ho trovato altri siti FTP", f"Sul computer c'è un altro programma FTP con {conta(n, 'sito salvato', 'siti salvati')}. "
-                           "Vuoi importarli? Gruppi, cartelle, chiavi e password restano come sono.",
-                           [("Non ora", "ghost"), ("Importa i siti", "accent")], "server") == 1:
+        if n and tk_choice(self, T("Ho trovato altri siti FTP"), T("Sul computer c'è un altro programma FTP con {0}. Vuoi "
+                                                                "importarli? Gruppi, cartelle, chiavi e password restano "
+                                                                "come sono.", conta(n, 'sito salvato', 'siti salvati')),
+                           [(T("Non ora"), "ghost"), (T("Importa i siti"), "accent")], "server") == 1:
             self._import(path)
 
     def import_installed(self):
         path = filezilla.installed_sitemanager()
         if not path:
-            if tk_choice(self, "Nessun sito trovato", "Su questo computer non trovo siti salvati da altri programmi FTP. "
-                         "Vuoi scegliere un file sitemanager.xml?", [("No", "ghost"), ("Scegli il file", "accent")],
+            if tk_choice(self, T("Nessun sito trovato"), T("Su questo computer non trovo siti salvati da altri programmi FTP. "
+                         "Vuoi scegliere un file sitemanager.xml?"), [(T("No"), "ghost"), (T("Scegli il file"), "accent")],
                          "info") == 1:
                 self.import_file()
             return
         self._import(path)
 
     def import_file(self):
-        path = QFileDialog.getOpenFileName(self, "Importa siti (file .xml)", os.path.expanduser("~"),
-                                           "Siti FTP (*.xml);;Tutti i file (*)")[0]
+        path = QFileDialog.getOpenFileName(self, T("Importa siti (file .xml)"), os.path.expanduser("~"),
+                                           T("Siti FTP (*.xml);;Tutti i file (*)"))[0]
         if path:
             self._import(path)
 
@@ -1358,56 +1356,54 @@ class MainWindow(QMainWindow):
         try:
             res = filezilla.read_file(path, sync.get_phrase() or None)
             if res.encrypted and (res.wrong_phrase or not sync.get_phrase()):
-                phrase = tk_input(self, "Password cifrate", "Il file contiene password cifrate da tk-ftp: "
-                                  "scrivi la frase segreta (oppure Annulla per importare i siti senza password).",
-                                  "", "Importa", password=True, kind="key")
+                phrase = tk_input(self, T("Password cifrate"), T("Il file contiene password cifrate da tk-ftp: "
+                                  "scrivi la frase segreta (oppure Annulla per importare i siti senza password)."),
+                                  "", T("Importa"), password=True, kind="key")
                 if phrase:
                     res = filezilla.read_file(path, phrase)
         except Exception as exc:  # noqa: BLE001
-            tk_warn(self, APP_TITLE, f"Non riesco a leggere il file:\n{exc}")
+            tk_warn(self, APP_TITLE, T("Non riesco a leggere il file:\n{0}", exc))
             return
         if not res.sites:
-            tk_info(self, APP_TITLE, "Nel file non ci sono siti da importare.")
+            tk_info(self, APP_TITLE, T("Nel file non ci sono siti da importare."))
             return
         added, updated = self.store.merge(res.sites)
         notes = []
         if res.locked:
-            notes.append(f"{conta(res.locked, 'password è protetta', 'password sono protette')} dalla password principale dell'altro programma: "
-                         "inseriscile nel gestore siti.")
+            notes.append(T("{0} dalla password principale dell'altro programma: inseriscile nel gestore siti.", conta(res.locked, 'password è protetta', 'password sono protette')))
         if res.skipped:
             notes.append(f"{conta(res.skipped, 'sito con protocollo non supportato (HTTP, S3…) non importato', 'siti con protocolli non supportati (HTTP, S3…) non importati')}.")
         if res.wrong_phrase:
-            notes.append("Frase segreta errata: password cifrate non importate.")
+            notes.append(T("Frase segreta errata: password cifrate non importate."))
         if res.old_phone:
-            notes.append(f"Attenzione: {conta(res.old_phone, 'password viene', 'password vengono')} da un'esportazione "
-                         "vecchia dell'app tk-ftp per telefono, dove erano solo codificate (chiunque abbia il file le "
-                         "può leggere). Rifai l'esportazione con l'app aggiornata e cancella il file vecchio.")
+            notes.append(T("Attenzione: {0} da un'esportazione vecchia dell'app tk-ftp per telefono, dove "
+                           "erano solo codificate (chiunque abbia il file le può leggere). Rifai "
+                           "l'esportazione con l'app aggiornata e cancella il file vecchio.", conta(res.old_phone, 'password viene', 'password vengono')))
         self._refresh_recent()
-        tk_info(self, "Importazione completata", f"Siti nuovi: {added} · aggiornati: {updated}." +
+        tk_info(self, T("Importazione completata"), T("Siti nuovi: {0} · aggiornati: {1}.", added, updated) +
                 ("\n\n" + "\n".join(notes) if notes else ""))
 
     def export_file(self):
         if not self.store.sites:
-            tk_info(self, APP_TITLE, "Non ci sono siti da esportare.")
+            tk_info(self, APP_TITLE, T("Non ci sono siti da esportare."))
             return
-        path = QFileDialog.getSaveFileName(self, "Esporta siti in file .xml",
+        path = QFileDialog.getSaveFileName(self, T("Esporta siti in file .xml"),
                                            os.path.join(os.path.expanduser("~"), "Documents", "siti-tk-ftp.xml"),
-                                           "Siti FTP (*.xml)")[0]
+                                           T("Siti FTP (*.xml)"))[0]
         if not path:
             return
-        r = tk_choice(self, "Includere le password?", "Nel file .xml le password sono solo codificate (non cifrate): "
-                      "chi ha il file le può leggere. Includile solo se il file resta al sicuro.",
-                      [("Annulla", "ghost"), ("Senza password", "ghost"), ("Con le password", "accent")], "lock")
+        r = tk_choice(self, T("Includere le password?"), T("Nel file .xml le password sono solo codificate (non cifrate): "
+                      "chi ha il file le può leggere. Includile solo se il file resta al sicuro."),
+                      [(T("Annulla"), "ghost"), (T("Senza password"), "ghost"), (T("Con le password"), "accent")], "lock")
         if r <= 0:
             return
         pws = {s.id: get_password(s) for s in self.store.sites} if r == 2 else {}
         try:
             filezilla.write_file(path, self.store.sites, pws, include_passwords=(r == 2))
         except OSError as exc:
-            tk_warn(self, APP_TITLE, f"Non riesco a scrivere il file:\n{exc}")
+            tk_warn(self, APP_TITLE, T("Non riesco a scrivere il file:\n{0}", exc))
             return
-        tk_info(self, "Esportazione completata", f"{conta(len(self.store.sites), 'sito', 'siti')} in\n{path}\n\n"
-                "Si apre con Importa negli altri programmi FTP e nell'app tk-ftp sul telefono.")
+        tk_info(self, T("Esportazione completata"), T("{0} in\n{1}\n\nSi apre con Importa negli altri programmi FTP e nell'app tk-ftp sul telefono.", conta(len(self.store.sites), 'sito', 'siti'), path))
 
     def _store_changed(self):
         self.t_logos.start()  # siti nuovi o cambiati (sito web, host, nome)
@@ -1427,13 +1423,13 @@ class MainWindow(QMainWindow):
                 self.bridge.post(lambda: (tk_warn(self, APP_TITLE, m), fatto("")))
                 return
             except Exception:  # noqa: BLE001
-                self.bridge.post(lambda: (tk_warn(self, APP_TITLE, "Collegamento non riuscito: controlla internet e "
-                                                                   "riprova."), fatto("")))
+                self.bridge.post(lambda: (tk_warn(self, APP_TITLE, T("Collegamento non riuscito: controlla internet e "
+                                                                   "riprova.")), fatto("")))
                 return
 
             def ok():
                 self.settings.setValue("drive_email", email)
-                self.status(f"Account Google collegato{': ' + email if email else ''}")
+                self.status(T("Account Google collegato{0}", ': ' + email if email else ''))
                 self.sincronizza_google()
                 fatto(email or " ")
             self.bridge.post(ok)
@@ -1446,7 +1442,7 @@ class MainWindow(QMainWindow):
             pass
         for k in ("drive_email", "drive_ultima"):
             self.settings.remove(k)
-        self.status("Account Google scollegato: i siti restano su questo computer")
+        self.status(T("Account Google scollegato: i siti restano su questo computer"))
 
     def sincronizza_google(self):
         if not self.rete or self._g_corre or not gdrive.disponibile() or not self.google.collegato():
@@ -1461,7 +1457,7 @@ class MainWindow(QMainWindow):
                 m = str(exc)
                 self.bridge.post(lambda: self._google_fatto(None, m))
             except Exception as exc:  # noqa: BLE001  (internet assente: si riprova al prossimo giro)
-                self._log_thread("error", f"Sincronizzazione con Google non riuscita: {exc}")
+                self._log_thread("error", T("Sincronizzazione con Google non riuscita: {0}", exc))
                 self.bridge.post(lambda: self._google_fatto(None, ""))
         threading.Thread(target=lavoro, daemon=True, name="google-sinc").start()
 
@@ -1479,14 +1475,14 @@ class MainWindow(QMainWindow):
             parti = [p for n, p in ((aggiunti, conta(aggiunti, "sito nuovo", "siti nuovi")),
                                     (aggiornati, conta(aggiornati, "aggiornato", "aggiornati")),
                                     (tolti, conta(tolti, "eliminato", "eliminati"))) if n]
-            self.status(f"Account Google: {', '.join(parti)}")
+            self.status(T("Account Google: {0}", ', '.join(parti)))
             self._refresh_recent()
         if avviso and not self._g_avvisato:
             self._g_avvisato = True
-            testo = ("Le password degli altri dispositivi sono cifrate con un'altra parola di sincronizzazione: "
-                     "scrivi la stessa nelle Impostazioni." if avviso == "PAROLA" else
-                     "Gli altri dispositivi mandano le password cifrate: scrivi la parola di sincronizzazione nelle "
-                     "Impostazioni per riceverle.")
+            testo = (T("Le password degli altri dispositivi sono cifrate con un'altra parola di sincronizzazione: "
+                     "scrivi la stessa nelle Impostazioni.") if avviso == "PAROLA" else
+                     T("Gli altri dispositivi mandano le password cifrate: scrivi la parola di sincronizzazione nelle "
+                     "Impostazioni per riceverle."))
             self._log_thread("error", testo)
             self.status(testo, 12000)
 
@@ -1494,21 +1490,21 @@ class MainWindow(QMainWindow):
         try:
             self.sync.write()
         except Exception as exc:  # noqa: BLE001
-            self._log_thread("error", f"Cartella condivisa: {exc}")
+            self._log_thread("error", T("Cartella condivisa: {0}", exc))
 
     def _check_shared(self):
         try:
             self._sync_pending = True
             r = self.sync.check()
         except Exception as exc:  # noqa: BLE001
-            self._log_thread("error", f"Cartella condivisa: {exc}")
+            self._log_thread("error", T("Cartella condivisa: {0}", exc))
             return
         finally:
             self._sync_pending = False
         if r:
             added, updated, warn = r
             if added or updated:
-                self.status(f"Cartella condivisa: {conta(added, 'sito nuovo', 'siti nuovi')}, {conta(updated, 'aggiornato', 'aggiornati')}")
+                self.status(T("Cartella condivisa: {0}, {1}", conta(added, 'sito nuovo', 'siti nuovi'), conta(updated, 'aggiornato', 'aggiornati')))
                 self._refresh_recent()
                 self.t_sync_write.start()
             if warn:
@@ -1529,12 +1525,12 @@ class MainWindow(QMainWindow):
                 gdrive.set_parola(nuova)
                 self.sincronizza_google()
             except OSError as exc:
-                tk_warn(self, APP_TITLE, f"Non riesco a salvare la parola di sincronizzazione nel portachiavi:\n{exc}")
+                tk_warn(self, APP_TITLE, T("Non riesco a salvare la parola di sincronizzazione nel portachiavi:\n{0}", exc))
         try:
             if vals["shared_pw"] and dlg.phrase.text() != sync.get_phrase():
                 sync.set_phrase(dlg.phrase.text())
         except OSError as exc:
-            tk_warn(self, APP_TITLE, f"Non riesco a salvare la frase segreta nel portachiavi:\n{exc}")
+            tk_warn(self, APP_TITLE, T("Non riesco a salvare la frase segreta nel portachiavi:\n{0}", exc))
         if bool(vals["show_logos"]) != style.LOGOS["enabled"]:
             style.LOGOS["enabled"] = bool(vals["show_logos"])  # spento: nessuna richiesta di rete per i loghi
             style.clear_badge_cache()
@@ -1551,7 +1547,7 @@ class MainWindow(QMainWindow):
             self.settings.setValue("shared_mtime", 0)
             self._check_shared()
             self._write_shared()
-            self.status(f"Siti condivisi in {self.sync.path()}")
+            self.status(T("Siti condivisi in {0}", self.sync.path()))
 
     def _set_language(self, codice):
         if codice == lingua.scelta(self.settings):
@@ -1571,23 +1567,24 @@ class MainWindow(QMainWindow):
         from tkftp.util import licenses_dir
         dove = VAULT_NAME
         return InformazioniDialog(
-            pro.licenza(), APP_TITLE, VERSION, "Client FTP, FTPS e SFTP con due pannelli, coda dei trasferimenti e "
-            "modifica al volo.", logo_tile(136), "#d97706",
-            dati=[("I tuoi dati", data_dir(), f"Le password stanno in {dove}, mai in chiaro su disco. Se colleghi "
-                   "l'account Google, i siti vanno anche nello spazio riservato a tk-ftp del tuo Google Drive, "
-                   "con le password cifrate.")],
+            pro.licenza(), APP_TITLE, VERSION, T("Client FTP, FTPS e SFTP con due pannelli, coda dei trasferimenti e "
+            "modifica al volo."), logo_tile(136), "#d97706",
+            dati=[(T("I tuoi dati"), data_dir(), T("Le password stanno in {0}, mai in chiaro su disco. Se "
+                                                "colleghi l'account Google, i siti vanno anche nello spazio "
+                                                "riservato a tk-ftp del tuo Google Drive, con le password "
+                                                "cifrate.", dove))],
             url_sorgente=URL_SORGENTE, cartella_licenze=licenses_dir(),
             su_aggiornamenti=None if da_store() else lambda: self.check_updates(True),
-            su_icona_desktop=self._icona_desktop if IS_WIN and not da_store() else None, altrove=("C'è anche per Android e iPhone", "https://pietrodefilippis.it/app/"), parent=self)
+            su_icona_desktop=self._icona_desktop if IS_WIN and not da_store() else None, altrove=(T("C'è anche per Android e iPhone"), "https://pietrodefilippis.it/app/"), parent=self)
 
     def _icona_desktop(self):
         from tkftp.util import create_desktop_shortcut
         try:
             path = create_desktop_shortcut()
         except Exception as exc:
-            tk_warn(self, APP_TITLE, f"Non riesco a creare l'icona sul Desktop:\n{exc}")
+            tk_warn(self, APP_TITLE, T("Non riesco a creare l'icona sul Desktop:\n{0}", exc))
             return
-        tk_info(self, APP_TITLE, f"Icona creata sul Desktop:\n{path}")
+        tk_info(self, APP_TITLE, T("Icona creata sul Desktop:\n{0}", path))
 
     def ensure_shortcut(self):
         if da_store():  # icona nel menu Start e disinstallazione le gestisce Windows col pacchetto
@@ -1617,11 +1614,11 @@ class MainWindow(QMainWindow):
         if not manual and time.time() - float(self.settings.value("last_check", 0)) < updater.CHECK_INTERVAL:
             cached = self.settings.value("available", "")
             if cached and updater.is_newer(cached):
-                self.update_btn.setText(f"Aggiorna a {cached}")
+                self.update_btn.setText(T("Aggiorna a {0}", cached))
                 self.update_btn.show()
             return
         if manual:
-            self.status("Controllo aggiornamenti…", 0)
+            self.status(T("Controllo aggiornamenti…"), 0)
 
         def work():
             try:
@@ -1635,7 +1632,7 @@ class MainWindow(QMainWindow):
         self.statusBar().clearMessage()
         if manifest is None:
             if manual:
-                tk_warn(self, APP_TITLE, f"Impossibile controllare gli aggiornamenti.\nVerifica la connessione a internet.\n\n{error}")
+                tk_warn(self, APP_TITLE, T("Impossibile controllare gli aggiornamenti.\nVerifica la connessione a internet.\n\n{0}", error))
             return
         self.settings.setValue("last_check", time.time())
         version = str(manifest["version"])
@@ -1643,11 +1640,11 @@ class MainWindow(QMainWindow):
             self.settings.setValue("available", "")
             self.update_btn.hide()
             if manual:
-                tk_info(self, APP_TITLE, f"Hai già l'ultima versione di {APP_TITLE} ({VERSION}).")
+                tk_info(self, APP_TITLE, T("Hai già l'ultima versione di {0} ({1}).", APP_TITLE, VERSION))
             return
         self.manifest = manifest
         self.settings.setValue("available", version)
-        self.update_btn.setText(f"Aggiorna a {version}")
+        self.update_btn.setText(T("Aggiorna a {0}", version))
         self.update_btn.show()
         if manual or self.settings.value("skip_version", "") != version:
             self.show_update_dialog()
@@ -1667,17 +1664,17 @@ class MainWindow(QMainWindow):
     def start_update(self):
         asset = updater.asset_for(self.manifest)
         if asset is None:
-            tk_info(self, APP_TITLE, "Questa versione non è ancora disponibile per il tuo sistema.")
+            tk_info(self, APP_TITLE, T("Questa versione non è ancora disponibile per il tuo sistema."))
             return
         if not is_installed():
-            tk_info(self, APP_TITLE, "Stai usando la versione di sviluppo: l'aggiornamento automatico funziona "
-                                     "solo con il programma installato.")
+            tk_info(self, APP_TITLE, T("Stai usando la versione di sviluppo: l'aggiornamento automatico funziona "
+                                     "solo con il programma installato."))
             return
         if self.tm.pending_count():
-            tk_info(self, APP_TITLE, "Aspetta che finiscano i trasferimenti, poi aggiorna.")
+            tk_info(self, APP_TITLE, T("Aspetta che finiscano i trasferimenti, poi aggiorna."))
             return
         dest = os.path.join(updater.download_dir(), os.path.basename(asset["url"].split("?")[0]))
-        prog = TkProgress(self, "Aggiornamento in corso", f"Scarico {APP_TITLE} {self.manifest['version']}", True)
+        prog = TkProgress(self, T("Aggiornamento in corso"), T("Scarico {0} {1}", APP_TITLE, self.manifest['version']), True)
         prog.show()
         state = {"cancel": False}
         prog.canceled.connect(lambda: state.__setitem__("cancel", True))
@@ -1686,22 +1683,22 @@ class MainWindow(QMainWindow):
             try:
                 updater.download(asset["url"], dest, asset.get("sha256"),
                                  lambda d, t: self.bridge.post(lambda: prog.set_progress(
-                                     d, t, f"{human_size(d)} di {human_size(t)}")), lambda: state["cancel"])
+                                     d, t, T("{0} di {1}", human_size(d), human_size(t)))), lambda: state["cancel"])
                 self.bridge.post(lambda: on_ok(dest))
             except InterruptedError:
                 self.bridge.post(prog.close)
             except Exception as exc:  # noqa: BLE001
                 msg = str(exc)
-                self.bridge.post(lambda: (prog.close(), tk_warn(self, APP_TITLE, f"Aggiornamento non riuscito:\n{msg}")))
+                self.bridge.post(lambda: (prog.close(), tk_warn(self, APP_TITLE, T("Aggiornamento non riuscito:\n{0}", msg))))
 
         def on_ok(path):
             prog.bar.setRange(0, 0)
-            prog.set_status("Installazione dell'aggiornamento…")
+            prog.set_status(T("Installazione dell'aggiornamento…"))
             try:
                 updater.apply_update(path, new_version=str(self.manifest["version"]))
             except Exception as exc:  # noqa: BLE001
                 prog.close()
-                tk_warn(self, APP_TITLE, f"Aggiornamento non riuscito:\n{exc}")
+                tk_warn(self, APP_TITLE, T("Aggiornamento non riuscito:\n{0}", exc))
                 return
             self.closing_for_update = True
             QTimer.singleShot(300, QApplication.instance().quit)
@@ -1714,10 +1711,10 @@ class MainWindow(QMainWindow):
             if self.tm.pending_count() or dirty:
                 txt = []
                 if self.tm.pending_count():
-                    txt.append(f"{conta(self.tm.pending_count(), 'trasferimento non è finito', 'trasferimenti non sono finiti')}")
+                    txt.append(conta(self.tm.pending_count(), 'trasferimento non è finito', 'trasferimenti non sono finiti'))
                 if dirty:
-                    txt.append(f"{conta(len(dirty), 'file modificato non è ancora', 'file modificati non sono ancora')} sul server")
-                if tk_choice(self, "Chiudere tk-ftp?", f"{txt[0]} e {txt[1]}." if len(txt) == 2 else txt[0] + ".", [("Resta", "ghost"), ("Chiudi", "accent")],
+                    txt.append(T("{0} sul server", conta(len(dirty), 'file modificato non è ancora', 'file modificati non sono ancora')))
+                if tk_choice(self, T("Chiudere tk-ftp?"), T("{0} e {1}.", txt[0], txt[1]) if len(txt) == 2 else txt[0] + ("。" if LINGUA == "zh" else "."), [(T("Resta"), "ghost"), (T("Chiudi"), "accent")],
                              "warn") != 1:
                     e.ignore()
                     return
@@ -1896,7 +1893,10 @@ def main():
             app.installTranslator(tr)
             break
     if IS_WIN:
-        app.setFont(QFont("Segoe UI", 10))
+        carattere = QFont("Segoe UI", 10)
+        if LINGUA == "zh":  # senza, Windows può scegliere un carattere giapponese
+            carattere.setFamilies(["Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei"])
+        app.setFont(carattere)
     settings = Settings()
     from tkftp.tk_licenza_qt import stile_caselle_globale
     app.setStyleSheet(stylesheet(check_png(os.path.join(data_dir(), "spunta.png"))) + stile_caselle_globale("QFrame#tkcard QCheckBox"))

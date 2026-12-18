@@ -5,6 +5,7 @@ import os
 import re
 import stat
 from dataclasses import dataclass
+from tkftp.lingua import T
 
 TEXT_EXT = {
     "html", "htm", "php", "phtml", "css", "scss", "less", "js", "mjs", "cjs", "ts", "jsx", "tsx", "json", "xml", "svg",
@@ -61,9 +62,9 @@ class Entry:
     @property
     def type_label(self):
         if self.is_dir:
-            return "Cartella (collegamento)" if self.is_link else "Cartella"
+            return T("Cartella (collegamento)") if self.is_link else T("Cartella")
         e = self.ext
-        return f"File {e.upper()}" if e else "File"
+        return T("File {0}", e.upper()) if e else T("File")
 
     @property
     def octal(self):

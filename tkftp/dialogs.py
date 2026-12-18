@@ -20,7 +20,7 @@ PHRASE_MIN = 12  # frase segreta della cartella condivisa: minimo per quelle nuo
 
 
 def _fmt(t):
-    return data_ora(t) if t else "data sconosciuta"
+    return data_ora(t) if t else T("data sconosciuta")
 
 
 class UpdateDialog(TkDialog):
@@ -29,16 +29,16 @@ class UpdateDialog(TkDialog):
     def __init__(self, parent, manifest):
         super().__init__(parent, 460)
         self.choice = "later"
-        self.head(logo_tile(52), f"È disponibile {APP_TITLE} {manifest['version']}",
-                  f"Stai usando la versione {VERSION} · pubblicata il {manifest['date']}" if manifest.get("date")
-                  else f"Stai usando la versione {VERSION}")
+        self.head(logo_tile(52), T("È disponibile {0} {1}", APP_TITLE, manifest['version']),
+                  T("Stai usando la versione {0} · pubblicata il {1}", VERSION, manifest['date']) if manifest.get("date")
+                  else T("Stai usando la versione {0}", VERSION))
         notes = manifest.get("notes") or []
         if notes:
             card = QFrame(objectName="acard")
             cl = QVBoxLayout(card)
             cl.setContentsMargins(16, 12, 16, 12)
             cl.setSpacing(4)
-            cl.addWidget(QLabel("NOVITÀ", objectName="atitle"))
+            cl.addWidget(QLabel(T("NOVITÀ"), objectName="atitle"))
             for n in notes:
                 lab = QLabel("•  " + str(n))
                 lab.setWordWrap(True)
@@ -47,14 +47,14 @@ class UpdateDialog(TkDialog):
             self.body.addWidget(card)
         row = QHBoxLayout()
         row.setSpacing(8)
-        for label, value in (("Salta questa versione", "skip"), ("Più tardi", "later")):
+        for label, value in ((T("Salta questa versione"), "skip"), (T("Più tardi"), "later")):
             b = QPushButton(label)
             b.setObjectName("ghost")
             b.setCursor(Qt.CursorShape.PointingHandCursor)
             b.clicked.connect(lambda _=False, v=value: self._pick(v))
             row.addWidget(b)
         row.addStretch(1)
-        go = text_btn("refresh", "Aggiorna ora", lambda: self._pick("go"), "#fff", "accent")
+        go = text_btn("refresh", T("Aggiorna ora"), lambda: self._pick("go"), "#fff", "accent")
         go.setDefault(True)
         row.addWidget(go)
         self.body.addLayout(row)
@@ -62,20 +62,20 @@ class UpdateDialog(TkDialog):
 
 class OverwriteDialog(TkDialog):
     """Il file di destinazione esiste già: cosa fare (anche per tutti i file in coda)."""
-    ACTIONS = [("overwrite", "upload", "Sovrascrivi", "sostituisce il file che c'è"),
-               ("newer", "clock", "Se è più recente", "sovrascrive solo se è più nuovo"),
-               ("resume", "right", "Riprendi", "continua un file interrotto"),
-               ("rename", "copy", "Rinomina", "li tiene entrambi: «nome (1)»"),
-               ("skip", "close", "Salta", "lascia stare questo file")]
+    ACTIONS = [("overwrite", "upload", T("Sovrascrivi"), T("sostituisce il file che c'è")),
+               ("newer", "clock", T("Se è più recente"), T("sovrascrive solo se è più nuovo")),
+               ("resume", "right", T("Riprendi"), T("continua un file interrotto")),
+               ("rename", "copy", T("Rinomina"), T("li tiene entrambi: «nome (1)»")),
+               ("skip", "close", T("Salta"), T("lascia stare questo file"))]
 
     def __init__(self, parent, item, src, dst):
         super().__init__(parent, 520)
         up = item.direction == "up"
-        self.head(kind_badge("ask"), "Il file esiste già", f"«{item.name}» sul server" if up else f"«{item.name}» sul computer")
+        self.head(kind_badge("ask"), T("Il file esiste già"), T("«{0}» sul server", item.name) if up else T("«{0}» sul computer", item.name))
         cards = QHBoxLayout()
         cards.setSpacing(10)
-        for title, e, where in (("QUELLO CHE ARRIVA", src, "dal computer" if up else "dal server"),
-                                ("QUELLO CHE C'È", dst, "sul server" if up else "sul computer")):
+        for title, e, where in ((T("QUELLO CHE ARRIVA"), src, T("dal computer") if up else T("dal server")),
+                                (T("QUELLO CHE C'È"), dst, T("sul server") if up else T("sul computer"))):
             card = QFrame(objectName="acard")
             cl = QVBoxLayout(card)
             cl.setContentsMargins(14, 10, 14, 10)
@@ -98,7 +98,7 @@ class OverwriteDialog(TkDialog):
             if value == "resume" and dst.size >= src.size:
                 b.setEnabled(False)
             self.body.addWidget(b)
-        self.all = QCheckBox("Fai lo stesso per tutti i file di questa coda")
+        self.all = QCheckBox(T("Fai lo stesso per tutti i file di questa coda"))
         self.body.addWidget(self.all)
 
     @staticmethod
@@ -113,57 +113,56 @@ class HostKeyDialog(TkDialog):
         super().__init__(parent, 500)
         changed = bool(q.old)
         self.head(kind_badge("error" if changed else "key"),
-                  "Attenzione: la chiave del server è cambiata!" if changed else "Server SSH nuovo",
+                  T("Attenzione: la chiave del server è cambiata!") if changed else T("Server SSH nuovo"),
                   f"{q.host}:{q.port}")
-        text = ("La chiave che il server mostra non è quella che conoscevi. Può succedere se il server è stato "
+        text = (T("La chiave che il server mostra non è quella che conoscevi. Può succedere se il server è stato "
                 "reinstallato o spostato; altrimenti qualcuno potrebbe essersi messo in mezzo. Se non sai il perché, "
-                "chiedi al tuo hosting prima di continuare." if changed else
-                "È la prima volta che ti colleghi a questo server. Se l'impronta qui sotto è quella che ti ha dato il "
-                "tuo hosting, fidati: tk-ftp la ricorda e la controlla a ogni connessione.")
+                "chiedi al tuo hosting prima di continuare.") if changed else
+                T("È la prima volta che ti colleghi a questo server. Se l'impronta qui sotto è quella che ti ha dato il "
+                "tuo hosting, fidati: tk-ftp la ricorda e la controlla a ogni connessione."))
         lab = QLabel(text)
         lab.setWordWrap(True)
         lab.setStyleSheet("font-size:13px; color:#e2e8f0;")
         self.body.addWidget(lab)
-        self.info_card("TIPO DI CHIAVE", q.keytype)
-        self.info_card("IMPRONTA", q.fingerprint, mono=True)
+        self.info_card(T("TIPO DI CHIAVE"), q.keytype)
+        self.info_card(T("IMPRONTA"), q.fingerprint, mono=True)
         if changed:
-            self.info_card("IMPRONTA CHE CONOSCEVI", q.old.get("impronta", ""), mono=True)
-        self.buttons([("Annulla", "ghost", False),
-                      ("Sostituisci e connetti" if changed else "Fidati e connetti", "ghost" if changed else "accent", True)])
+            self.info_card(T("IMPRONTA CHE CONOSCEVI"), q.old.get("impronta", ""), mono=True)
+        self.buttons([(T("Annulla"), "ghost", False),
+                      (T("Sostituisci e connetti") if changed else T("Fidati e connetti"), "ghost" if changed else "accent", True)])
 
 
 class CertDialog(TkDialog):
     def __init__(self, parent, q):
         super().__init__(parent, 500)
         self.head(kind_badge("error" if q.changed else "lock"),
-                  "Il certificato del server è cambiato" if q.changed else "Certificato da confermare",
+                  T("Il certificato del server è cambiato") if q.changed else T("Certificato da confermare"),
                   f"{q.host}:{q.port} · {q.reason}")
-        lab = QLabel("La connessione è cifrata, ma tk-ftp non può verificare chi c'è dall'altra parte. Succede spesso "
+        lab = QLabel(T("La connessione è cifrata, ma tk-ftp non può verificare chi c'è dall'altra parte. Succede spesso "
                      "con i server degli hosting (certificato intestato al server e non al tuo dominio). Se ti fidi, "
-                     "tk-ftp ricorda questo certificato e non te lo chiede più.")
+                     "tk-ftp ricorda questo certificato e non te lo chiede più."))
         lab.setWordWrap(True)
         lab.setStyleSheet("font-size:13px; color:#e2e8f0;")
         self.body.addWidget(lab)
         info = q.info or {}
-        self.info_card("INTESTATO A", f"{info.get('soggetto') or '—'}   ·   emesso da {info.get('emittente') or '—'}"
-                       f"   ·   scade il {info.get('scadenza') or '—'}")
+        self.info_card(T("INTESTATO A"), T("{0}   ·   emesso da {1}   ·   scade il {2}", info.get('soggetto') or '—', info.get('emittente') or '—', info.get('scadenza') or '—'))
         fp = q.sha256.upper()
-        self.info_card("IMPRONTA SHA-256", ":".join(fp[i:i + 2] for i in range(0, len(fp), 2)), mono=True)
-        self.buttons([("Annulla", "ghost", False), ("Fidati sempre", "accent", True)])
+        self.info_card(T("IMPRONTA SHA-256"), ":".join(fp[i:i + 2] for i in range(0, len(fp), 2)), mono=True)
+        self.buttons([(T("Annulla"), "ghost", False), (T("Fidati sempre"), "accent", True)])
 
 
 class ChmodDialog(TkDialog):
     def __init__(self, parent, names, perms, has_dirs):
         super().__init__(parent, 440)
-        self.head(kind_badge("lock"), "Permessi", names)
+        self.head(kind_badge("lock"), T("Permessi"), names)
         grid = QGridLayout()
         grid.setHorizontalSpacing(18)
         grid.setVerticalSpacing(8)
-        for c, t in enumerate(("Lettura", "Scrittura", "Esecuzione")):
+        for c, t in enumerate((T("Lettura"), T("Scrittura"), T("Esecuzione"))):
             lab = QLabel(t.upper(), objectName="atitle")
             grid.addWidget(lab, 0, c + 1)
         self.boxes = []
-        for r, who in enumerate(("Proprietario", "Gruppo", "Tutti gli altri")):
+        for r, who in enumerate((T("Proprietario"), T("Gruppo"), T("Tutti gli altri"))):
             grid.addWidget(QLabel(who), r + 1, 0)
             for c in range(3):
                 b = QCheckBox()
@@ -172,7 +171,7 @@ class ChmodDialog(TkDialog):
                 self.boxes.append(b)
         self.body.addLayout(grid)
         row = QHBoxLayout()
-        row.addWidget(QLabel("Valore numerico"))
+        row.addWidget(QLabel(T("Valore numerico")))
         self.octal = QLineEdit(perms_to_octal(perms) or "644")
         self.octal.setValidator(QRegularExpressionValidator(QRegularExpression("[0-7]{3}")))
         self.octal.setFixedWidth(90)
@@ -181,11 +180,11 @@ class ChmodDialog(TkDialog):
         row.addWidget(self.octal)
         row.addStretch(1)
         self.body.addLayout(row)
-        self.recursive = QCheckBox("Applica anche a tutto il contenuto delle cartelle")
+        self.recursive = QCheckBox(T("Applica anche a tutto il contenuto delle cartelle"))
         self.recursive.setVisible(has_dirs)
         self.body.addWidget(self.recursive)
         self._from_octal(self.octal.text())
-        self.buttons([("Annulla", "ghost", False), ("Applica", "accent", True)])
+        self.buttons([(T("Annulla"), "ghost", False), (T("Applica"), "accent", True)])
 
     def _from_octal(self, text):
         if len(text) != 3:
@@ -202,13 +201,13 @@ class ChmodDialog(TkDialog):
 
 
 class SettingsDialog(TkDialog):
-    POLICY = [("ask", "Chiedi ogni volta"), ("overwrite", "Sovrascrivi"), ("newer", "Sovrascrivi se più recente"),
-              ("resume", "Riprendi"), ("skip", "Salta")]
+    POLICY = [("ask", T("Chiedi ogni volta")), ("overwrite", T("Sovrascrivi")), ("newer", T("Sovrascrivi se più recente")),
+              ("resume", T("Riprendi")), ("skip", T("Salta"))]
 
     def __init__(self, parent, settings, phrase):
         super().__init__(parent, 840)
         self.s = settings
-        self.head(kind_badge("gear"), "Impostazioni", "Trasferimenti, doppio clic, modifica al volo, siti condivisi e account Google")
+        self.head(kind_badge("gear"), T("Impostazioni"), T("Trasferimenti, doppio clic, modifica al volo, siti condivisi e account Google"))
         grid = QGridLayout()
         grid.setHorizontalSpacing(12)
         grid.setVerticalSpacing(12)
@@ -229,9 +228,9 @@ class SettingsDialog(TkDialog):
             c.setCurrentIndex(max(0, i))
             return c
 
-        c1, v1 = card("TRASFERIMENTI")
+        c1, v1 = card(T("TRASFERIMENTI"))
         r = QHBoxLayout()
-        r.addWidget(QLabel("Trasferimenti in parallelo"))
+        r.addWidget(QLabel(T("Trasferimenti in parallelo")))
         r.addStretch(1)
         self.parallel = QSpinBox()
         self.parallel.setRange(1, 10)
@@ -243,38 +242,38 @@ class SettingsDialog(TkDialog):
         r.addWidget(self.parallel)
         r.addWidget(text_btn("", "+", lambda: self.parallel.stepBy(1), "#fff", "ghost"))
         v1.addLayout(r)
-        v1.addWidget(QLabel("Se il file esiste già"))
+        v1.addWidget(QLabel(T("Se il file esiste già")))
         self.policy = combo(self.POLICY, settings.value("policy", "ask"))
         v1.addWidget(self.policy)
         grid.addWidget(c1, 0, 0)
 
-        c2, v2 = card("DOPPIO CLIC")
-        v2.addWidget(QLabel("Su un file del server"))
-        self.dbl_remote = combo([("edit", "Modifica al volo"), ("download", "Scarica")],
+        c2, v2 = card(T("DOPPIO CLIC"))
+        v2.addWidget(QLabel(T("Su un file del server")))
+        self.dbl_remote = combo([("edit", T("Modifica al volo")), ("download", T("Scarica"))],
                                 settings.value("dbl_remote", "edit"))
         v2.addWidget(self.dbl_remote)
-        v2.addWidget(QLabel("Su un file del computer"))
-        self.dbl_local = combo([("upload", "Carica sul server"), ("open", "Apri")], settings.value("dbl_local", "upload"))
+        v2.addWidget(QLabel(T("Su un file del computer")))
+        self.dbl_local = combo([("upload", T("Carica sul server")), ("open", T("Apri"))], settings.value("dbl_local", "upload"))
         v2.addWidget(self.dbl_local)
         grid.addWidget(c2, 0, 1)
 
-        c3, v3 = card("MODIFICA AL VOLO")
-        v3.addWidget(QLabel("Programma per modificare i file"))
+        c3, v3 = card(T("MODIFICA AL VOLO"))
+        v3.addWidget(QLabel(T("Programma per modificare i file")))
         er = QHBoxLayout()
         self.editor = QLineEdit(settings.value("editor", ""))
-        self.editor.setPlaceholderText("Quello del sistema")
+        self.editor.setPlaceholderText(T("Quello del sistema"))
         self.editor.setReadOnly(True)
         er.addWidget(self.editor, 1)
-        er.addWidget(text_btn("", "Scegli…", self._pick_editor, "#fff", "ghost"))
-        er.addWidget(text_btn("", "Predefinito", lambda: self.editor.setText(""), "#fff", "ghost"))
+        er.addWidget(text_btn("", T("Scegli…"), self._pick_editor, "#fff", "ghost"))
+        er.addWidget(text_btn("", T("Predefinito"), lambda: self.editor.setText(""), "#fff", "ghost"))
         v3.addLayout(er)
-        self.autoupload = QCheckBox("Quando salvi il file, ricaricalo sul server senza chiedere")
+        self.autoupload = QCheckBox(T("Quando salvi il file, ricaricalo sul server senza chiedere"))
         self.autoupload.setChecked(bool(settings.value("edit_autoupload", False)))
         v3.addWidget(self.autoupload)
-        self.hidden = QCheckBox("Mostra i file nascosti del computer")
+        self.hidden = QCheckBox(T("Mostra i file nascosti del computer"))
         self.hidden.setChecked(bool(settings.value("show_hidden", False)))
         v3.addWidget(self.hidden)
-        self.logos = QCheckBox("Mostra il logo dei siti (lo cerca sul loro sito web)")
+        self.logos = QCheckBox(T("Mostra il logo dei siti (lo cerca sul loro sito web)"))
         self.logos.setChecked(bool(settings.value("show_logos", True)))
         v3.addWidget(self.logos)
         from tkftp import pro
@@ -283,28 +282,28 @@ class SettingsDialog(TkDialog):
         v3.addWidget(self.stats)
         grid.addWidget(c3, 1, 0)
 
-        c4, v4 = card("SITI CONDIVISI COL TELEFONO")
-        hint = QLabel("tk-ftp tiene i siti anche in una cartella condivisa (per esempio una cartella nel cloud), nel file "
-                      "«tk-ftp-siti.xml»: dall'app tk-ftp sul telefono lo apri con Importa.")
+        c4, v4 = card(T("SITI CONDIVISI COL TELEFONO"))
+        hint = QLabel(T("tk-ftp tiene i siti anche in una cartella condivisa (per esempio una cartella nel cloud), nel file "
+                      "«tk-ftp-siti.xml»: dall'app tk-ftp sul telefono lo apri con Importa."))
         hint.setWordWrap(True)
         hint.setObjectName("asub")
         v4.addWidget(hint)
         dr = QHBoxLayout()
         self.shared = QLineEdit(settings.value("shared_dir", ""))
-        self.shared.setPlaceholderText("Nessuna cartella condivisa")
+        self.shared.setPlaceholderText(T("Nessuna cartella condivisa"))
         self.shared.setReadOnly(True)
         dr.addWidget(self.shared, 1)
-        dr.addWidget(text_btn("", "Scegli…", self._pick_shared, "#fff", "ghost"))
-        dr.addWidget(text_btn("", "Togli", lambda: self.shared.setText(""), "#fff", "ghost"))
+        dr.addWidget(text_btn("", T("Scegli…"), self._pick_shared, "#fff", "ghost"))
+        dr.addWidget(text_btn("", T("Togli"), lambda: self.shared.setText(""), "#fff", "ghost"))
         v4.addLayout(dr)
-        self.shared_pw = QCheckBox("Includi le password, cifrate con una frase segreta")
+        self.shared_pw = QCheckBox(T("Includi le password, cifrate con una frase segreta"))
         self.shared_pw.setChecked(bool(settings.value("shared_pw", False)))
         v4.addWidget(self.shared_pw)
         self.old_phrase = phrase or ""
         self.phrase = QLineEdit(phrase)
         self.phrase.setEchoMode(QLineEdit.EchoMode.Password)
-        self.phrase.setPlaceholderText(f"Frase segreta (almeno {PHRASE_MIN} caratteri)")
-        self.phrase.setToolTip("La stessa frase su ogni computer e sul telefono")
+        self.phrase.setPlaceholderText(T("Frase segreta (almeno {0} caratteri)", PHRASE_MIN))
+        self.phrase.setToolTip(T("La stessa frase su ogni computer e sul telefono"))
         v4.addWidget(self.phrase)
         self.shared_pw.toggled.connect(self.phrase.setEnabled)
         self.phrase.setEnabled(self.shared_pw.isChecked())
@@ -313,10 +312,10 @@ class SettingsDialog(TkDialog):
         # account Google: i siti uguali su tutti i computer e telefoni con tk-ftp (gdrive.py)
         from tkftp import gdrive
         self.win = parent
-        c6, v6 = card("SITI SINCRONIZZATI CON IL TUO ACCOUNT GOOGLE")
-        h6 = QLabel("Colleghi lo stesso account Google su ogni computer e telefono con tk-ftp e trovi ovunque gli stessi "
+        c6, v6 = card(T("SITI SINCRONIZZATI CON IL TUO ACCOUNT GOOGLE"))
+        h6 = QLabel(T("Colleghi lo stesso account Google su ogni computer e telefono con tk-ftp e trovi ovunque gli stessi "
                     "siti. Stanno nello spazio riservato a tk-ftp del tuo Google Drive; le password viaggiano cifrate "
-                    "con la parola di sincronizzazione, che Google non conosce.")
+                    "con la parola di sincronizzazione, che Google non conosce."))
         h6.setWordWrap(True)
         h6.setObjectName("asub")
         v6.addWidget(h6)
@@ -332,8 +331,8 @@ class SettingsDialog(TkDialog):
         self.old_parola = gdrive.get_parola()
         self.parola = QLineEdit(self.old_parola)
         self.parola.setEchoMode(QLineEdit.EchoMode.Password)
-        self.parola.setPlaceholderText(f"Parola di sincronizzazione (almeno {PHRASE_MIN} caratteri)")
-        self.parola.setToolTip("La stessa su ogni computer e telefono. Senza, si sincronizzano i siti ma non le password.")
+        self.parola.setPlaceholderText(T("Parola di sincronizzazione (almeno {0} caratteri)", PHRASE_MIN))
+        self.parola.setToolTip(T("La stessa su ogni computer e telefono. Senza, si sincronizzano i siti ma non le password."))
         v6.addWidget(self.parola)
         self._aggiorna_google()
         grid.addWidget(c6, 2, 0, 1, 2)
@@ -358,7 +357,7 @@ class SettingsDialog(TkDialog):
         area.setStyleSheet("QScrollArea { background:transparent; border:0; }"
                            f"QScrollBar::handle:vertical {{ background:{NAVY_3}; }}")
         self.body.addWidget(area, 1)
-        self.buttons([("Annulla", "ghost", False), ("Salva", "accent", True)])
+        self.buttons([(T("Annulla"), "ghost", False), (T("Salva"), "accent", True)])
         interno = self.minimumWidth() - 60 - 52
         alto = lista.totalHeightForWidth(interno) if lista.hasHeightForWidth() else schede.sizeHint().height()
         area.setFixedHeight(0)
@@ -372,21 +371,21 @@ class SettingsDialog(TkDialog):
         from tkftp import gdrive
         g = getattr(self.win, "google", None)
         if not gdrive.disponibile() or g is None:
-            self.g_stato.setText("Questa versione non si collega a Google.")
+            self.g_stato.setText(T("Questa versione non si collega a Google."))
             self.g_btn.setEnabled(False)
-            self.g_btn.setText("Collega account Google")
+            self.g_btn.setText(T("Collega account Google"))
             return
         if email is not None:
             self.g_btn.setEnabled(True)
         if g.collegato():
             mail = self.s.value("drive_email", "") or ""
             ultima = self.s.value("drive_ultima", "") or ""
-            self.g_stato.setText(f"Collegato{' a ' + mail if mail else ''}."
-                                 + (f" Ultima sincronizzazione: {ultima}." if ultima else ""))
-            self.g_btn.setText("Scollega")
+            self.g_stato.setText((T("Collegato a {0}.", mail) if mail else T("Collegato."))
+                                 + (T(" Ultima sincronizzazione: {0}.", ultima) if ultima else ""))
+            self.g_btn.setText(T("Scollega"))
         else:
-            self.g_stato.setText("Non collegato.")
-            self.g_btn.setText("Collega account Google")
+            self.g_stato.setText(T("Non collegato."))
+            self.g_btn.setText(T("Collega account Google"))
 
     def _google_clic(self):
         g = self.win.google
@@ -395,7 +394,7 @@ class SettingsDialog(TkDialog):
             self._aggiorna_google()
             return
         self.g_btn.setEnabled(False)
-        self.g_stato.setText("Completa l'accesso nel browser che si è aperto…")
+        self.g_stato.setText(T("Completa l'accesso nel browser che si è aperto…"))
         self.win.collega_google(lambda email: self._aggiorna_google(email or ""))
 
     def _validate(self):
@@ -404,35 +403,36 @@ class SettingsDialog(TkDialog):
         p = self.phrase.text()
         if self.choice and self.shared_pw.isChecked() and self.shared.text() and \
                 (len(p) < 8 or (p != self.old_phrase and len(p) < PHRASE_MIN)):
-            tk_warn(self, APP_TITLE, f"La frase segreta deve avere almeno {PHRASE_MIN} caratteri: meglio qualche "
-                                     "parola che non c'entra niente, es. «gatto lampada nuvola 7».")
+            tk_warn(self, APP_TITLE, T("La frase segreta deve avere almeno {0} caratteri: meglio qualche "
+                                       "parola che non c'entra niente, es. «gatto lampada nuvola 7».", PHRASE_MIN))
             self.choice = None
             return
         q = self.parola.text()
         if self.choice and q and q != self.old_parola and len(q) < PHRASE_MIN:
-            tk_warn(self, APP_TITLE, f"La parola di sincronizzazione deve avere almeno {PHRASE_MIN} caratteri: meglio "
-                                     "qualche parola che non c'entra niente, es. «gatto lampada nuvola 7».")
+            tk_warn(self, APP_TITLE, T("La parola di sincronizzazione deve avere almeno {0} caratteri: "
+                                       "meglio qualche parola che non c'entra niente, es. «gatto lampada "
+                                       "nuvola 7».", PHRASE_MIN))
             self.choice = None
             return
         self._accept()
 
     def _pick_editor(self):
         if IS_MAC:
-            path = QFileDialog.getOpenFileName(self, "Scegli il programma per modificare i file", "/Applications",
-                                               "Applicazioni (*.app)")[0]
+            path = QFileDialog.getOpenFileName(self, T("Scegli il programma per modificare i file"), "/Applications",
+                                               T("Applicazioni (*.app)"))[0]
         elif IS_LINUX:
-            path = QFileDialog.getOpenFileName(self, "Scegli il programma per modificare i file", "/usr/bin",
-                                               "Programmi (*)")[0]
+            path = QFileDialog.getOpenFileName(self, T("Scegli il programma per modificare i file"), "/usr/bin",
+                                               T("Programmi (*)"))[0]
         else:
             start = os.environ.get("ProgramFiles", "C:\\")
-            path = QFileDialog.getOpenFileName(self, "Scegli il programma per modificare i file", start,
-                                               "Programmi (*.exe)")[0]
+            path = QFileDialog.getOpenFileName(self, T("Scegli il programma per modificare i file"), start,
+                                               T("Programmi (*.exe)"))[0]
         if path:
             self.editor.setText(os.path.normpath(path))
 
     def _pick_shared(self):
         start = self.shared.text() or os.path.join(os.path.expanduser("~"), "Dropbox")
-        path = QFileDialog.getExistingDirectory(self, "Cartella condivisa (es. una cartella nel cloud)",
+        path = QFileDialog.getExistingDirectory(self, T("Cartella condivisa (es. una cartella nel cloud)"),
                                                 start if os.path.isdir(start) else os.path.expanduser("~"))
         if path:
             self.shared.setText(os.path.normpath(path))
@@ -460,9 +460,9 @@ class SettingsDialog(TkDialog):
 class EditChangedDialog(TkDialog):
     def __init__(self, parent, name, host):
         super().__init__(parent, 440)
-        self.head(kind_badge("upload"), "File modificato", f"«{name}»")
-        lab = QLabel(f"Hai salvato delle modifiche. Lo ricarico su {host}?")
+        self.head(kind_badge("upload"), T("File modificato"), f"«{name}»")
+        lab = QLabel(T("Hai salvato delle modifiche. Lo ricarico su {0}?", host))
         lab.setWordWrap(True)
         lab.setStyleSheet("font-size:14px; color:#e2e8f0;")
         self.body.addWidget(lab)
-        self.buttons([("Non ora", "ghost", "no"), ("Sempre per questo file", "ghost", "always"), ("Carica", "accent", "yes")])
+        self.buttons([(T("Non ora"), "ghost", "no"), (T("Sempre per questo file"), "ghost", "always"), (T("Carica"), "accent", "yes")])

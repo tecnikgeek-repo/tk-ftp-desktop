@@ -47,7 +47,7 @@ class HostKeyQuestion(RemoteError):
     """Chiave SSH sconosciuta o cambiata: l'interfaccia chiede all'utente e, se accetta, la ricorda e riprova."""
 
     def __init__(self, host, port, keytype, b64, fingerprint, old=None):
-        super().__init__("chiave del server da confermare")
+        super().__init__(T("chiave del server da confermare"))
         self.host, self.port, self.keytype, self.b64, self.fingerprint, self.old = host, port, keytype, b64, fingerprint, old
 
     def accept(self):
@@ -58,7 +58,7 @@ class CertQuestion(RemoteError):
     """Certificato TLS non verificabile (autofirmato, nome diverso, scaduto) o cambiato."""
 
     def __init__(self, host, port, sha256, info, reason, changed=False):
-        super().__init__("certificato del server da confermare")
+        super().__init__(T("certificato del server da confermare"))
         self.host, self.port, self.sha256, self.info, self.reason, self.changed = host, port, sha256, info, reason, changed
 
     def accept(self):
@@ -70,7 +70,7 @@ class PlainQuestion(RemoteError):
     all'utente; se accetta, la scelta vale per questo server."""
 
     def __init__(self, host, port):
-        super().__init__("il server non accetta connessioni protette (TLS)")
+        super().__init__(T("il server non accetta connessioni protette (TLS)"))
         self.host, self.port = host, port
 
     def accept(self):
@@ -82,36 +82,36 @@ def friendly_error(exc):
     if isinstance(exc, RemoteError):
         return str(exc)
     if isinstance(exc, socket.gaierror):
-        return "Server non trovato: controlla l'indirizzo (host)."
+        return T("Server non trovato: controlla l'indirizzo (host).")
     if isinstance(exc, ConnectionRefusedError):
-        return "Connessione rifiutata: il server non risponde su quella porta."
+        return T("Connessione rifiutata: il server non risponde su quella porta.")
     if isinstance(exc, (socket.timeout, TimeoutError)):
-        return "Il server non risponde (tempo scaduto)."
+        return T("Il server non risponde (tempo scaduto).")
     if isinstance(exc, ConnectionResetError):
-        return "Il server ha chiuso la connessione."
+        return T("Il server ha chiuso la connessione.")
     if isinstance(exc, ftplib.error_perm):
         text = str(exc)
         if text.startswith("530"):
-            return "Accesso negato: utente o password errati."
+            return T("Accesso negato: utente o password errati.")
         if text.startswith("550"):
-            return f"Operazione non permessa o file inesistente ({text})."
-        return f"Il server ha rifiutato: {text}"
+            return T("Operazione non permessa o file inesistente ({0}).", text)
+        return T("Il server ha rifiutato: {0}", text)
     if isinstance(exc, ftplib.error_temp):
-        return f"Errore temporaneo del server: {exc}"
+        return T("Errore temporaneo del server: {0}", exc)
     if isinstance(exc, ssl.SSLError):
-        return f"Errore TLS: {exc.reason or exc}"
+        return T("Errore TLS: {0}", exc.reason or exc)
     if isinstance(exc, OSError) and exc.errno is None and exc.args:
         return str(exc.args[0])
     if isinstance(exc, OSError):
-        return f"Errore di rete o di file: {exc.strerror or exc}"
+        return T("Errore di rete o di file: {0}", exc.strerror or exc)
     try:
         import paramiko
         if isinstance(exc, paramiko.AuthenticationException):
-            return "Accesso negato: utente, password o chiave non accettati."
+            return T("Accesso negato: utente, password o chiave non accettati.")
         if isinstance(exc, IOError) and getattr(exc, "errno", None) == 2:
-            return "File o cartella inesistente."
+            return T("File o cartella inesistente.")
         if isinstance(exc, paramiko.SSHException):
-            return f"Errore SSH: {exc}"
+            return T("Errore SSH: {0}", exc)
     except ImportError:
         pass
     return str(exc) or exc.__class__.__name__
@@ -219,7 +219,7 @@ class _FTP(ftplib.FTP_TLS):
 
     def putline(self, line):
         if "\r" in line or "\n" in line:
-            raise ValueError("comando con a capo non ammesso")
+            raise ValueError(T("comando con a capo non ammesso"))
         shown = line
         if line[:5].upper() == "PASS " or line[:5].upper() == "ACCT ":
             shown = line[:5] + "********"
@@ -280,7 +280,7 @@ class FtpClient:
         verify, loose = self._contexts()
         uses_tls = s.protocol in ("ftp", "ftps", "ftps-implicit")
         pinned = trust.trusted_cert(s.host, s.port) if uses_tls else None
-        self._log("status", f"Connessione a {s.host}:{s.port}…")
+        self._log("status", T("Connessione a {0}:{1}…", s.host, s.port))
         try:
             self._open(loose if pinned else verify)
         except ssl.SSLCertVerificationError as exc:
@@ -328,21 +328,21 @@ class FtpClient:
                     trust.remember_tls(s.host, s.port)  # da qui in poi il chiaro su questo server non si accetta più
             except ftplib.error_perm as exc:
                 if s.protocol == "ftps":
-                    raise RemoteError(f"Il server non accetta FTPS (AUTH TLS rifiutato: {exc}). "
-                                      "Prova con «FTP · TLS esplicito se disponibile».") from None
+                    raise RemoteError(T("Il server non accetta FTPS (AUTH TLS rifiutato: {0}). Prova con "
+                                        "«FTP · TLS esplicito se disponibile».", exc)) from None
                 if trust.trusted_cert(s.host, s.port) or trust.tls_seen(s.host, s.port):
                     self._close_quiet()
-                    raise RemoteError("Il server ora rifiuta la connessione protetta (TLS), ma prima la accettava: "
+                    raise RemoteError(T("Il server ora rifiuta la connessione protetta (TLS), ma prima la accettava: "
                                       "qualcuno potrebbe essersi messo in mezzo. Per sicurezza non mando la password "
                                       "in chiaro. Se sai che il server è cambiato, nel Gestore siti scegli "
-                                      "«FTP in chiaro».") from None
+                                      "«FTP in chiaro».")) from None
                 if s.logon != "anonymous" and not trust.plain_allowed(s.host, s.port):
                     self._close_quiet()
                     raise PlainQuestion(s.host, s.port) from None
-                self._log("status", "Il server non supporta TLS: la connessione prosegue in chiaro.")
+                self._log("status", T("Il server non supporta TLS: la connessione prosegue in chiaro."))
         if self.tls:
             v = self.ftp.sock.version() if hasattr(self.ftp.sock, "version") else ""
-            self._log("status", f"Connessione protetta ({v}).")
+            self._log("status", T("Connessione protetta ({0}).", v))
 
     def _login(self):
         s = self.site
@@ -350,12 +350,12 @@ class FtpClient:
         if s.logon == "anonymous":
             user, pw = "anonymous", "anonymous@"
         elif s.logon == "ask" and not pw:
-            raise NeedPassword("password", f"Password per {user}@{s.host}")
+            raise NeedPassword("password", T("Password per {0}@{1}", user, s.host))
         try:
             self.ftp.login(user, pw, secure=False)
         except ftplib.error_perm as exc:
             if str(exc).startswith("530"):
-                raise AuthError("Accesso negato: utente o password errati.") from None
+                raise AuthError(T("Accesso negato: utente o password errati.")) from None
             raise
         if self.tls:
             self.ftp.prot_p()
@@ -375,7 +375,7 @@ class FtpClient:
             self.home = self.ftp.pwd() or "/"
         except ftplib.all_errors:
             self.home = "/"
-        self._log("status", f"Connesso. Cartella iniziale {self.home}")
+        self._log("status", T("Connesso. Cartella iniziale {0}", self.home))
 
     def _close_quiet(self):
         if self.ftp is not None:
@@ -585,13 +585,13 @@ def _unwrap(conn):
 def _cert_reason(exc):
     msg = (getattr(exc, "verify_message", "") or str(exc)).lower()
     if "hostname" in msg or "ip address mismatch" in msg:
-        return "il certificato è intestato a un altro nome"
+        return T("il certificato è intestato a un altro nome")
     if "self-signed" in msg or "self signed" in msg:
-        return "il certificato è autofirmato"
+        return T("il certificato è autofirmato")
     if "expired" in msg:
-        return "il certificato è scaduto"
+        return T("il certificato è scaduto")
     if "unable to get local issuer" in msg:
-        return "il certificato non è emesso da un'autorità riconosciuta"
+        return T("il certificato non è emesso da un'autorità riconosciuta")
     return getattr(exc, "verify_message", "") or str(exc)
 
 
@@ -616,26 +616,26 @@ class SftpClient:
     def connect(self):
         import paramiko
         s = self.site
-        self._log("status", f"Connessione a {s.host}:{s.port}…")
+        self._log("status", T("Connessione a {0}:{1}…", s.host, s.port))
         sock = socket.create_connection((s.host, s.port), TIMEOUT)
         t = paramiko.Transport(sock)
         t.banner_timeout = TIMEOUT
         try:
             t.start_client(timeout=TIMEOUT)
-            self._log("resp", f"Server: {t.remote_version}")
+            self._log("resp", T("Server: {0}", t.remote_version))
             key = t.get_remote_server_key()
             keytype, b64 = key.get_name(), key.get_base64()
             fp = "SHA256:" + base64.b64encode(hashlib.sha256(key.asbytes()).digest()).decode().rstrip("=")
             known = trust.known_hostkey(s.host, s.port)
             if not known or known.get("chiave") != b64:
                 raise HostKeyQuestion(s.host, s.port, keytype, b64, fp, old=known)
-            self._log("status", f"Chiave del server riconosciuta ({keytype} {fp}).")
+            self._log("status", T("Chiave del server riconosciuta ({0} {1}).", keytype, fp))
             self._auth(t)
             self.transport = t
             self.sftp = paramiko.SFTPClient.from_transport(t)
             self.sftp.get_channel().settimeout(TIMEOUT * 2)
             self.home = self.sftp.normalize(".")
-            self._log("status", f"Connesso. Cartella iniziale {self.home}")
+            self._log("status", T("Connesso. Cartella iniziale {0}", self.home))
         except BaseException:
             try:
                 t.close()
@@ -647,13 +647,13 @@ class SftpClient:
         import paramiko
         path = resolve_keyfile(path)
         if not os.path.isfile(path):
-            raise RemoteError(f"File chiave non trovato: {path}\nSe la chiave è in Dropbox controlla che sia "
-                              "sincronizzata su questo computer, oppure scegli il file nel Gestore siti.")
+            raise RemoteError(T("File chiave non trovato: {0}\nSe la chiave è in Dropbox controlla che sia "
+                                "sincronizzata su questo computer, oppure scegli il file nel Gestore siti.", path))
         with open(path, "rb") as fh:
             head = fh.read(64)
         if head.startswith(b"PuTTY-User-Key-File"):
-            raise RemoteError("La chiave è in formato PuTTY (.ppk): convertila in formato OpenSSH con PuTTYgen "
-                              "(Conversioni → Esporta chiave OpenSSH) e scegli quel file.")
+            raise RemoteError(T("La chiave è in formato PuTTY (.ppk): convertila in formato OpenSSH con PuTTYgen "
+                              "(Conversioni → Esporta chiave OpenSSH) e scegli quel file."))
         from cryptography.hazmat.primitives import serialization
         from cryptography.hazmat.primitives.asymmetric import ec, ed25519, rsa
         with open(path, "rb") as fh:
@@ -671,14 +671,14 @@ class SftpClient:
         except TypeError:  # chiave protetta da una frase
             if not self.passphrase:
                 raise NeedPassword("passphrase",
-                                   f"La chiave {os.path.basename(path)} è protetta: inserisci la frase") from None
+                                   T("La chiave {0} è protetta: inserisci la frase", os.path.basename(path))) from None
             pw = self.passphrase
             try:
                 loaded = crypto_load(pw.encode("utf-8"))
             except (ValueError, TypeError):
-                raise NeedPassword("passphrase", "Frase della chiave errata: riprova") from None
+                raise NeedPassword("passphrase", T("Frase della chiave errata: riprova")) from None
         except (ValueError, paramiko.SSHException) as exc:
-            raise RemoteError(f"Chiave non leggibile: {exc}") from None
+            raise RemoteError(T("Chiave non leggibile: {0}", exc)) from None
         if isinstance(loaded, rsa.RSAPrivateKey):
             cls = paramiko.RSAKey
         elif isinstance(loaded, ed25519.Ed25519PrivateKey):
@@ -686,7 +686,7 @@ class SftpClient:
         elif isinstance(loaded, ec.EllipticCurvePrivateKey):
             cls = paramiko.ECDSAKey
         else:
-            raise RemoteError("Tipo di chiave non supportato (servono RSA, Ed25519 o ECDSA).")
+            raise RemoteError(T("Tipo di chiave non supportato (servono RSA, Ed25519 o ECDSA)."))
         return cls.from_private_key_file(path, password=pw)
 
     def _auth(self, t):
@@ -695,28 +695,27 @@ class SftpClient:
         user = s.user or ("anonymous" if s.logon == "anonymous" else "")
         if s.logon == "key":
             if not s.keyfile:
-                raise RemoteError("Per l'accesso con file chiave scegli il file della chiave nel Gestore siti.")
+                raise RemoteError(T("Per l'accesso con file chiave scegli il file della chiave nel Gestore siti."))
             pkey = self._load_key(s.keyfile)
-            self._log("status", f"Autenticazione con la chiave {os.path.basename(resolve_keyfile(s.keyfile))} "
-                                f"({pkey.get_name()})…")
+            self._log("status", T("Autenticazione con la chiave {0} ({1})…", os.path.basename(resolve_keyfile(s.keyfile)), pkey.get_name()))
             remaining = t.auth_publickey(user, pkey)
             if not remaining:
                 return
-            self._log("status", "Il server chiede anche la password.")
+            self._log("status", T("Il server chiede anche la password."))
         pw = self.password
         if s.logon == "anonymous":
             pw = "anonymous@"
         if s.logon in ("ask",) and not pw:
-            raise NeedPassword("password", f"Password per {user}@{s.host}")
-        self._log("status", "Autenticazione con password…")
+            raise NeedPassword("password", T("Password per {0}@{1}", user, s.host))
+        self._log("status", T("Autenticazione con password…"))
         try:
             t.auth_password(user, pw)
         except paramiko.BadAuthenticationType as exc:
             if "keyboard-interactive" not in exc.allowed_types:
-                raise AuthError(f"Il server non accetta la password (metodi ammessi: {', '.join(exc.allowed_types)}).") from None
+                raise AuthError(T("Il server non accetta la password (metodi ammessi: {0}).", ', '.join(exc.allowed_types))) from None
             t.auth_interactive(user, lambda title, instr, prompts: [pw for _p, _echo in prompts])
         except paramiko.AuthenticationException:
-            raise AuthError("Accesso negato: utente o password errati.") from None
+            raise AuthError(T("Accesso negato: utente o password errati.")) from None
 
     def close(self):
         for x in (self.sftp, self.transport):
@@ -796,7 +795,7 @@ class SftpClient:
         self.sftp.chmod(path, int(octal, 8))
 
     def download(self, remote, fh, offset=0, progress=None, cancel=None):
-        self._log("cmd", f"get {remote} (riprende da {offset} byte)" if offset else f"get {remote}")
+        self._log("cmd", T("get {0} (riprende da {1} byte)", remote, offset) if offset else f"get {remote}")
         with self.sftp.open(remote, "rb") as rf:
             size = rf.stat().st_size
             if offset:
@@ -811,10 +810,10 @@ class SftpClient:
                 fh.write(data)
                 if progress:
                     progress(len(data))
-        self._log("resp", "trasferimento completato")
+        self._log("resp", T("trasferimento completato"))
 
     def upload(self, fh, remote, offset=0, progress=None, cancel=None):
-        self._log("cmd", f"put {remote} (riprende da {offset} byte)" if offset else f"put {remote}")
+        self._log("cmd", T("put {0} (riprende da {1} byte)", remote, offset) if offset else f"put {remote}")
         if offset:
             fh.seek(offset)
         with self.sftp.open(remote, "r+b" if offset else "wb") as wf:
@@ -830,4 +829,4 @@ class SftpClient:
                 wf.write(data)
                 if progress:
                     progress(len(data))
-        self._log("resp", "trasferimento completato")
+        self._log("resp", T("trasferimento completato"))

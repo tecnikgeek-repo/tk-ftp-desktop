@@ -5,6 +5,7 @@ import re
 import time
 
 from tkftp.util import temp_edit_dir
+from tkftp.lingua import T
 
 
 def local_copy_path(site, remote):
@@ -25,7 +26,7 @@ class Watched:
         self.last = self.base
         self.always = False
         self.busy = False          # caricamento in corso o domanda aperta
-        self.state = "Aperto"
+        self.state = T("Aperto")
         self.when = time.time()
         self.dirty = False         # modifiche salvate ma non caricate
 

@@ -16,6 +16,7 @@ from tkftp.style import (
     GRAY_500, NAVY, PROTO_COLOR, field, ic, kind_icon, logo_tile, shadow, site_badge, text_btn, tk_choice, tk_input,
     tool_btn,
 )
+from tkftp.lingua import T
 
 
 def avatar(site, size=22):
@@ -88,7 +89,7 @@ class SiteManager(QDialog):
         hl.addWidget(logo)
         col = QVBoxLayout()
         col.setSpacing(0)
-        t = QLabel("Gestore siti")
+        t = QLabel(T("Gestore siti"))
         t.setStyleSheet("color:#fff; font-size:18px; font-weight:800;")
         col.addWidget(t)
         self.count = QLabel("")
@@ -97,10 +98,10 @@ class SiteManager(QDialog):
         hl.addLayout(col)
         hl.addStretch(1)
         if self.actions.get("import"):
-            hl.addWidget(text_btn("import", "Importa siti", self.actions["import"], "#fff", "ghost"))
+            hl.addWidget(text_btn("import", T("Importa siti"), self.actions["import"], "#fff", "ghost"))
         if self.actions.get("export"):
-            hl.addWidget(text_btn("export", "Esporta siti", self.actions["export"], "#fff", "ghost"))
-        hl.addWidget(tool_btn("close", "Chiudi (Esc)", self.accept, "#ffffff", "mini"))
+            hl.addWidget(text_btn("export", T("Esporta siti"), self.actions["export"], "#fff", "ghost"))
+        hl.addWidget(tool_btn("close", T("Chiudi (Esc)"), self.accept, "#ffffff", "mini"))
         hl.itemAt(hl.count() - 1).widget().setStyleSheet(
             "QPushButton { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); }"
             "QPushButton:hover { background:rgba(255,255,255,.2); }")
@@ -118,7 +119,7 @@ class SiteManager(QDialog):
         ll.setContentsMargins(14, 14, 14, 14)
         ll.setSpacing(10)
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Cerca per nome, indirizzo o utente")
+        self.search.setPlaceholderText(T("Cerca per nome, indirizzo o utente"))
         self.search.addAction(ic("search", GRAY_500, 16), QLineEdit.ActionPosition.LeadingPosition)
         self.search.textChanged.connect(self._filter)
         ll.addWidget(self.search)
@@ -136,11 +137,11 @@ class SiteManager(QDialog):
         ll.addWidget(self.tree, 1)
         br = QHBoxLayout()
         br.setSpacing(6)
-        br.addWidget(text_btn("plus", "Sito", self.new_site, "#fff", "accent", "Nuovo sito"))
-        br.addWidget(text_btn("folder-plus", "Gruppo", self.new_group, NAVY, "", "Nuovo gruppo"))
+        br.addWidget(text_btn("plus", T("Sito"), self.new_site, "#fff", "accent", T("Nuovo sito")))
+        br.addWidget(text_btn("folder-plus", T("Gruppo"), self.new_group, NAVY, "", T("Nuovo gruppo")))
         br.addStretch(1)
-        br.addWidget(tool_btn("copy", "Duplica il sito", self.duplicate, NAVY))
-        br.addWidget(tool_btn("trash", "Elimina", self.delete, "#b91c1c"))
+        br.addWidget(tool_btn("copy", T("Duplica il sito"), self.duplicate, NAVY))
+        br.addWidget(tool_btn("trash", T("Elimina"), self.delete, "#b91c1c"))
         ll.addLayout(br)
         body.addWidget(left)
 
@@ -177,15 +178,15 @@ class SiteManager(QDialog):
         g.setHorizontalSpacing(14)
         g.setVerticalSpacing(5)
         self.f_name = QLineEdit()
-        self.f_name.setPlaceholderText("Es. Sito del cliente")
+        self.f_name.setPlaceholderText(T("Es. Sito del cliente"))
         self.f_group = QComboBox()
         self.f_group.setEditable(True)
-        self.f_group.lineEdit().setPlaceholderText("Nessun gruppo")
+        self.f_group.lineEdit().setPlaceholderText(T("Nessun gruppo"))
         self.f_proto = QComboBox()
         for k, lab, _n in PROTOCOLS:
             self.f_proto.addItem(lab, k)
         self.f_host = QLineEdit()
-        self.f_host.setPlaceholderText("ftp.esempio.it")
+        self.f_host.setPlaceholderText(T("ftp.esempio.it"))
         self.f_port = QSpinBox()
         self.f_port.setRange(1, 65535)
         self.f_logon = QComboBox()
@@ -198,35 +199,35 @@ class SiteManager(QDialog):
         self.eye.triggered.connect(lambda: self.f_pass.setEchoMode(
             QLineEdit.EchoMode.Normal if self.f_pass.echoMode() == QLineEdit.EchoMode.Password else QLineEdit.EchoMode.Password))
         self.f_key = QLineEdit()
-        self.f_key.setPlaceholderText("Percorso del file della chiave privata (OpenSSH)")
+        self.f_key.setPlaceholderText(T("Percorso del file della chiave privata (OpenSSH)"))
         self.f_rdir = QLineEdit()
-        self.f_rdir.setPlaceholderText("Es. /public_html (vuoto = quella del server)")
+        self.f_rdir.setPlaceholderText(T("Es. /public_html (vuoto = quella del server)"))
         self.f_ldir = QLineEdit()
-        self.f_ldir.setPlaceholderText("Cartella del computer da aprire (facoltativa)")
+        self.f_ldir.setPlaceholderText(T("Cartella del computer da aprire (facoltativa)"))
         self.f_mode = QComboBox()
-        self.f_mode.addItem("Passiva (consigliata)", True)
-        self.f_mode.addItem("Attiva", False)
+        self.f_mode.addItem(T("Passiva (consigliata)"), True)
+        self.f_mode.addItem(T("Attiva"), False)
         self.f_notes = QPlainTextEdit(objectName="notes")
         self.f_notes.setFixedHeight(64)
-        self.l_pass = field("Password")
-        self.l_key = field("File chiave")
-        self.l_mode = field("Modalità di trasferimento")
+        self.l_pass = field(T("Password"))
+        self.l_key = field(T("File chiave"))
+        self.l_mode = field(T("Modalità di trasferimento"))
         key_row = QHBoxLayout()
         key_row.addWidget(self.f_key, 1)
-        self.b_key = text_btn("key", "Sfoglia…", self._pick_key, NAVY, "")
+        self.b_key = text_btn("key", T("Sfoglia…"), self._pick_key, NAVY, "")
         key_row.addWidget(self.b_key)
         self.f_web = QLineEdit()
-        self.f_web.setPlaceholderText("Es. miosito.it (facoltativo)")
-        self.f_web.setToolTip("Se è vuoto, tk-ftp prova a dedurlo dall'host e dal nome del sito")
+        self.f_web.setPlaceholderText(T("Es. miosito.it (facoltativo)"))
+        self.f_web.setToolTip(T("Se è vuoto, tk-ftp prova a dedurlo dall'host e dal nome del sito"))
         web_row = QHBoxLayout()
         web_row.addWidget(self.f_web, 1)
-        web_row.addWidget(text_btn("refresh", "Aggiorna logo", self._logo_refresh, NAVY, "",
-                                   "Cerca di nuovo il logo del sito"))
-        web_row.addWidget(text_btn("image", "Scegli immagine…", self._logo_pick, NAVY, "",
-                                   "Usa un'immagine tua come logo di questo sito"))
+        web_row.addWidget(text_btn("refresh", T("Aggiorna logo"), self._logo_refresh, NAVY, "",
+                                   T("Cerca di nuovo il logo del sito")))
+        web_row.addWidget(text_btn("image", T("Scegli immagine…"), self._logo_pick, NAVY, "",
+                                   T("Usa un'immagine tua come logo di questo sito")))
         ldir_row = QHBoxLayout()
         ldir_row.addWidget(self.f_ldir, 1)
-        ldir_row.addWidget(text_btn("folder", "Sfoglia…", self._pick_ldir, NAVY, ""))
+        ldir_row.addWidget(text_btn("folder", T("Sfoglia…"), self._pick_ldir, NAVY, ""))
         r = 0
 
         def put(label, w, col=0, span=1):
@@ -236,11 +237,11 @@ class SiteManager(QDialog):
             else:
                 g.addWidget(w, r + 1, col, 1, span)
 
-        put("Nome", self.f_name, 0)
-        put("Gruppo", self.f_group, 1)
+        put(T("Nome"), self.f_name, 0)
+        put(T("Gruppo"), self.f_group, 1)
         r += 2
-        put("Protocollo", self.f_proto, 0)
-        put("Accesso", self.f_logon, 1)
+        put(T("Protocollo"), self.f_proto, 0)
+        put(T("Accesso"), self.f_logon, 1)
         r += 2
         hp = QHBoxLayout()
         hp.addWidget(self.f_host, 1)
@@ -250,23 +251,23 @@ class SiteManager(QDialog):
         self.f_port.setButtonSymbols(QSpinBox.ButtonSymbols.NoButtons)
         self.f_port.setAlignment(Qt.AlignmentFlag.AlignCenter)
         hp.addWidget(self.f_port)
-        put("Indirizzo del server (host) e porta", hp, 0, 2)
+        put(T("Indirizzo del server (host) e porta"), hp, 0, 2)
         r += 2
-        put("Utente", self.f_user, 0)
+        put(T("Utente"), self.f_user, 0)
         put(self.l_pass, self.f_pass, 1)
         r += 2
         put(self.l_key, key_row, 0, 2)
         self.key_widgets = [self.l_key, self.f_key, self.b_key]
         r += 2
-        put("Cartella remota iniziale", self.f_rdir, 0)
+        put(T("Cartella remota iniziale"), self.f_rdir, 0)
         put(self.l_mode, self.f_mode, 1)
         r += 2
-        put("Cartella locale iniziale", ldir_row, 0, 2)
+        put(T("Cartella locale iniziale"), ldir_row, 0, 2)
         r += 2
-        self.l_web = field("Sito web (per il logo)")
+        self.l_web = field(T("Sito web (per il logo)"))
         put(self.l_web, web_row, 0, 2)
         r += 2
-        put("Note", self.f_notes, 0, 2)
+        put(T("Note"), self.f_notes, 0, 2)
         r += 2
         g.setRowStretch(r, 1)
         g.setColumnStretch(0, 1)
@@ -275,11 +276,11 @@ class SiteManager(QDialog):
         self.form = form_w
 
         foot = QHBoxLayout()
-        self.hint = QLabel("Le password vanno nel portachiavi del sistema, mai in chiaro su disco.")
+        self.hint = QLabel(T("Le password vanno nel portachiavi del sistema, mai in chiaro su disco."))
         self.hint.setObjectName("hint")
         foot.addWidget(self.hint, 1)
-        foot.addWidget(text_btn("", "Chiudi", self.accept, NAVY, ""))
-        self.b_connect = text_btn("plug", "Connetti", self._connect, "#fff", "accent")
+        foot.addWidget(text_btn("", T("Chiudi"), self.accept, NAVY, ""))
+        self.b_connect = text_btn("plug", T("Connetti"), self._connect, "#fff", "accent")
         foot.addWidget(self.b_connect)
         rl.addLayout(foot)
         body.addWidget(right, 1)
@@ -439,10 +440,10 @@ class SiteManager(QDialog):
         self.b_connect.setEnabled(site is not None)
         if site is None:
             self.big.setPixmap(kind_icon("dir", 24).pixmap(48, 48) if group else QPixmap())
-            self.title.setText(group.rsplit("/", 1)[-1] if group else "Nessun sito")
+            self.title.setText(group.rsplit("/", 1)[-1] if group else T("Nessun sito"))
             n = sum(1 for s in self.store.sites if s.group == group or s.group.startswith(group + "/")) if group else 0
-            self.subtitle.setText(f"Gruppo con {conta(n, 'sito', 'siti')} · doppio clic per rinominarlo" if group else
-                                  "Crea un sito con «+ Sito» oppure importa i siti da un altro programma FTP")
+            self.subtitle.setText(T("Gruppo con {0} · doppio clic per rinominarlo", conta(n, 'sito', 'siti')) if group else
+                                  T("Crea un sito con «+ Sito» oppure importa i siti da un altro programma FTP"))
             for w in (self.f_name, self.f_host, self.f_user, self.f_pass, self.f_key, self.f_rdir, self.f_ldir,
                       self.f_web):
                 w.clear()
@@ -477,7 +478,7 @@ class SiteManager(QDialog):
         s = self.current
         if s is None:
             return
-        self.title.setText(s.title or "Nuovo sito")
+        self.title.setText(s.title or T("Nuovo sito"))
         self.subtitle.setText(f"{PROTOCOL_SHORT.get(s.protocol)} · {s.user + '@' if s.user else ''}{s.host or '—'}:{s.port}")
 
     def _visibility(self):
@@ -486,7 +487,7 @@ class SiteManager(QDialog):
         is_key = proto == "sftp" and logon == "key"
         for w in self.key_widgets:
             w.setVisible(is_key)
-        self.l_pass.setText("FRASE DELLA CHIAVE (SE C'È)" if is_key else "PASSWORD")
+        self.l_pass.setText(T("FRASE DELLA CHIAVE (SE C'È)") if is_key else T("PASSWORD"))
         show_pw = logon in ("normal", "key")
         self.l_pass.setVisible(show_pw)
         self.f_pass.setVisible(show_pw)
@@ -526,7 +527,7 @@ class SiteManager(QDialog):
         s.notes = self.f_notes.toPlainText()
         self._titles()
         self._visibility()
-        self.saved.setText("Salvataggio…")
+        self.saved.setText(T("Salvataggio…"))
         self.save_timer.start()
 
     def _save(self):
@@ -544,14 +545,14 @@ class SiteManager(QDialog):
                 set_password(s, pw)
         except OSError as exc:
             self.saved.setText("")
-            tk_choice(self, APP_TITLE, f"Non riesco a salvare la password nel portachiavi:\n{exc}", [("OK", "accent")], "warn")
+            tk_choice(self, APP_TITLE, T("Non riesco a salvare la password nel portachiavi:\n{0}", exc), [(T("OK"), "accent")], "warn")
             return
-        self.saved.setText("Salvato")
+        self.saved.setText(T("Salvato"))
         if getattr(s, "website", "") != getattr(self, "_web_last", None) and self.actions.get("logo"):
             # sito web cambiato: il logo si cerca subito, senza premere «Aggiorna logo»
             self._web_last = s.website
             self.actions["logo"](s, True)
-            self.saved.setText("Cerco il logo…")
+            self.saved.setText(T("Cerco il logo…"))
         if regroup:
             self.rebuild(s.id)
         elif retitle:
@@ -578,7 +579,7 @@ class SiteManager(QDialog):
 
     def new_site(self, group=None):
         self._flush()
-        s = Site(name="Nuovo sito", group=self._selected_group() if group is None else group)
+        s = Site(name=T("Nuovo sito"), group=self._selected_group() if group is None else group)
         self.store.upsert(s, None)
         self.rebuild(s.id)
         self.f_name.setFocus()
@@ -586,7 +587,7 @@ class SiteManager(QDialog):
 
     def new_group(self):
         parent = self._selected_group()
-        r = tk_input(self, "Nuovo gruppo", "Nome del gruppo (con «/» crei un sottogruppo)", "", "Crea")
+        r = tk_input(self, T("Nuovo gruppo"), T("Nome del gruppo (con «/» crei un sottogruppo)"), "", T("Crea"))
         if not r or not r.strip():
             return
         name = r.strip().strip("/")
@@ -610,7 +611,7 @@ class SiteManager(QDialog):
         walk(self.tree.invisibleRootItem())
 
     def rename_group(self, name):
-        r = tk_input(self, "Rinomina gruppo", "Nuovo nome", name, "Rinomina")
+        r = tk_input(self, T("Rinomina gruppo"), T("Nuovo nome"), name, T("Rinomina"))
         if r and r.strip() and r.strip() != name:
             self.store.rename_group(name, r.strip())
             self.rebuild()
@@ -623,7 +624,7 @@ class SiteManager(QDialog):
         c = self.current.copy()
         import uuid
         c.id = uuid.uuid4().hex
-        c.name = f"{self.current.title} (copia)"
+        c.name = T("{0} (copia)", self.current.title)
         c.last_used = 0
         self.store.upsert(c, get_password(self.current) or None)
         self.rebuild(c.id)
@@ -635,15 +636,15 @@ class SiteManager(QDialog):
         kind, val = it.data(0, Qt.ItemDataRole.UserRole)
         if kind == "site":
             s = self.store.get(val)
-            if s and tk_choice(self, "Eliminare il sito?", f"«{s.title}» e la sua password salvata.",
-                               [("Annulla", "ghost"), ("Elimina", "accent")], "warn") == 1:
+            if s and tk_choice(self, T("Eliminare il sito?"), T("«{0}» e la sua password salvata.", s.title),
+                               [(T("Annulla"), "ghost"), (T("Elimina"), "accent")], "warn") == 1:
                 self.save_timer.stop()
                 self.current = None
                 self.store.delete(val)
                 self.rebuild()
         else:
-            if tk_choice(self, "Eliminare il gruppo?", f"«{val}»: i suoi siti restano e passano al gruppo superiore.",
-                         [("Annulla", "ghost"), ("Elimina il gruppo", "accent")], "warn") == 1:
+            if tk_choice(self, T("Eliminare il gruppo?"), T("«{0}»: i suoi siti restano e passano al gruppo superiore.", val),
+                         [(T("Annulla"), "ghost"), (T("Elimina il gruppo"), "accent")], "warn") == 1:
                 self.store.delete_group(val)
                 self.rebuild()
 
@@ -651,24 +652,24 @@ class SiteManager(QDialog):
         it = self.tree.itemAt(pos)
         m = QMenu(self)
         if it is None:
-            m.addAction(QAction(ic("plus", NAVY, 16), "Nuovo sito", self, triggered=lambda: self.new_site("")))
-            m.addAction(QAction(ic("folder-plus", NAVY, 16), "Nuovo gruppo", self, triggered=self.new_group))
+            m.addAction(QAction(ic("plus", NAVY, 16), T("Nuovo sito"), self, triggered=lambda: self.new_site("")))
+            m.addAction(QAction(ic("folder-plus", NAVY, 16), T("Nuovo gruppo"), self, triggered=self.new_group))
         else:
             self.tree.setCurrentItem(it)
             kind, val = it.data(0, Qt.ItemDataRole.UserRole)
             if kind == "site":
-                m.addAction(QAction(ic("plug", NAVY, 16), "Connetti", self, triggered=self._connect))
-                m.addAction(QAction(ic("copy", NAVY, 16), "Duplica", self, triggered=self.duplicate))
+                m.addAction(QAction(ic("plug", NAVY, 16), T("Connetti"), self, triggered=self._connect))
+                m.addAction(QAction(ic("copy", NAVY, 16), T("Duplica"), self, triggered=self.duplicate))
                 m.addSeparator()
-                m.addAction(QAction(ic("trash", "#b91c1c", 16), "Elimina", self, triggered=self.delete))
+                m.addAction(QAction(ic("trash", "#b91c1c", 16), T("Elimina"), self, triggered=self.delete))
             else:
-                m.addAction(QAction(ic("plus", NAVY, 16), "Nuovo sito in questo gruppo", self,
+                m.addAction(QAction(ic("plus", NAVY, 16), T("Nuovo sito in questo gruppo"), self,
                                     triggered=lambda: self.new_site(val)))
-                m.addAction(QAction(ic("folder-plus", NAVY, 16), "Nuovo sottogruppo", self, triggered=self.new_group))
-                m.addAction(QAction(ic("edit", NAVY, 16), "Rinomina gruppo", self,
+                m.addAction(QAction(ic("folder-plus", NAVY, 16), T("Nuovo sottogruppo"), self, triggered=self.new_group))
+                m.addAction(QAction(ic("edit", NAVY, 16), T("Rinomina gruppo"), self,
                                     triggered=lambda: self.rename_group(val)))
                 m.addSeparator()
-                m.addAction(QAction(ic("trash", "#b91c1c", 16), "Elimina gruppo", self, triggered=self.delete))
+                m.addAction(QAction(ic("trash", "#b91c1c", 16), T("Elimina gruppo"), self, triggered=self.delete))
         m.exec(self.tree.viewport().mapToGlobal(pos))
 
     # -------------------------------------------------- logo
@@ -676,21 +677,21 @@ class SiteManager(QDialog):
         self._flush()
         if self.current is not None and self.actions.get("logo"):
             self.actions["logo"](self.current, True)
-            self.saved.setText("Cerco il logo…")
+            self.saved.setText(T("Cerco il logo…"))
 
     def _logo_pick(self):
         self._flush()
         if self.current is None:
             return
-        path = QFileDialog.getOpenFileName(self, "Logo del sito", os.path.expanduser("~"),
-                                           "Immagini (*.png *.jpg *.jpeg *.svg *.ico *.webp *.gif)")[0]
+        path = QFileDialog.getOpenFileName(self, T("Logo del sito"), os.path.expanduser("~"),
+                                           T("Immagini (*.png *.jpg *.jpeg *.svg *.ico *.webp *.gif)"))[0]
         if not path:
             return
         from tkftp import logos
         try:
             logos.set_manual(self.current, path)
         except Exception as exc:  # noqa: BLE001
-            tk_choice(self, APP_TITLE, f"Non riesco a usare questa immagine:\n{exc}", [("OK", "accent")], "warn")
+            tk_choice(self, APP_TITLE, T("Non riesco a usare questa immagine:\n{0}", exc), [(T("OK"), "accent")], "warn")
             return
         if self.actions.get("logo_changed"):
             self.actions["logo_changed"](self.current.id)
@@ -700,8 +701,8 @@ class SiteManager(QDialog):
         """Suggerimento discreto accanto al campo quando la ricerca automatica non ha trovato il logo."""
         from tkftp import logos
         failed = self.current is not None and logos.last_failed(self.current.id)
-        self.l_web.setText("SITO WEB (PER IL LOGO)  ·  LOGO NON TROVATO: SCRIVI L'INDIRIZZO DEL SITO" if failed else
-                           "SITO WEB (PER IL LOGO)")
+        self.l_web.setText(T("SITO WEB (PER IL LOGO)  ·  LOGO NON TROVATO: SCRIVI L'INDIRIZZO DEL SITO") if failed else
+                           T("SITO WEB (PER IL LOGO)"))
         self.l_web.setStyleSheet("color:#b45309;" if failed else "")
 
     def logo_changed(self, site_id):
@@ -720,18 +721,18 @@ class SiteManager(QDialog):
         if self.current is not None and self.current.id == site_id:
             self.big.setPixmap(site_badge(self.current, 48))
             self._logo_hint()
-            if self.saved.text() == "Cerco il logo…":
-                self.saved.setText("Logo aggiornato")
+            if self.saved.text() == T("Cerco il logo…"):
+                self.saved.setText(T("Logo aggiornato"))
 
     def _pick_key(self):
         start = os.path.dirname(self.f_key.text()) if self.f_key.text() else os.path.join(os.path.expanduser("~"), ".ssh")
-        path = QFileDialog.getOpenFileName(self, "File della chiave privata", start if os.path.isdir(start) else "")[0]
+        path = QFileDialog.getOpenFileName(self, T("File della chiave privata"), start if os.path.isdir(start) else "")[0]
         if path:
             self.f_key.setText(os.path.normpath(path))
             self._changed()
 
     def _pick_ldir(self):
-        path = QFileDialog.getExistingDirectory(self, "Cartella locale iniziale", self.f_ldir.text() or os.path.expanduser("~"))
+        path = QFileDialog.getExistingDirectory(self, T("Cartella locale iniziale"), self.f_ldir.text() or os.path.expanduser("~"))
         if path:
             self.f_ldir.setText(os.path.normpath(path))
             self._changed()
@@ -742,7 +743,7 @@ class SiteManager(QDialog):
         if s is None:
             return
         if not s.host:
-            tk_choice(self, APP_TITLE, "Scrivi l'indirizzo del server (host).", [("OK", "accent")], "warn")
+            tk_choice(self, APP_TITLE, T("Scrivi l'indirizzo del server (host)."), [(T("OK"), "accent")], "warn")
             self.f_host.setFocus()
             return
         self.accept()

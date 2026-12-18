@@ -152,9 +152,11 @@ def open_in_editor(path, editor=""):
 
 def human_size(n):
     n = float(n or 0)
-    for unit in ("B", "KB", "MB", "GB", "TB"):
-        if n < 1024 or unit == "TB":
-            return f"{n:.0f} {unit}" if unit == "B" else decimale(f"{n:.1f}") + f" {unit}"
+    unita = {"fr": ("o", "Ko", "Mo", "Go", "To"), "ru": ("Б", "КБ", "МБ", "ГБ", "ТБ")}.get(
+        LINGUA, ("B", "KB", "MB", "GB", "TB"))
+    for unit in unita:
+        if n < 1024 or unit == unita[-1]:
+            return f"{n:.0f} {unit}" if unit == unita[0] else decimale(f"{n:.1f}") + f" {unit}"
         n /= 1024
 
 
@@ -201,7 +203,7 @@ def _make_shortcut(folder_expr):
 
 def create_desktop_shortcut():
     if not IS_WIN:
-        raise RuntimeError("disponibile solo su Windows")
+        raise RuntimeError(T("disponibile solo su Windows"))
     return _make_shortcut("[Environment]::GetFolderPath('Desktop')")
 
 
@@ -219,8 +221,8 @@ def install_linux_menu():
     """Linux: voce «tk-ftp» nel menu delle applicazioni con l'icona (si corregge da sola se l'AppImage si sposta)."""
     from tkftp import APP_TITLE
     icon = os.path.join(getattr(sys, "_MEIPASS", APP_ROOT), "assets", "tk-ftp-512.png")
-    return tk_linux.installa_menu(LINUX_DESKTOP_ID, APP_TITLE, "Client FTP, FTPS e SFTP con due pannelli (TecnikGeek)",
-                                  "Network;FileTransfer;", icon, nome_generico="Client FTP",
+    return tk_linux.installa_menu(LINUX_DESKTOP_ID, APP_TITLE, T("Client FTP, FTPS e SFTP con due pannelli (TecnikGeek)"),
+                                  "Network;FileTransfer;", icon, nome_generico=T("Client FTP"),
                                   parole="ftp;sftp;ftps;server;trasferimento;")
 
 

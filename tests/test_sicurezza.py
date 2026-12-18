@@ -18,6 +18,7 @@ if os.path.isdir(DEV_SITE):
     import site
     site.addsitedir(DEV_SITE)
 WORK = tempfile.mkdtemp(prefix="tkftp-sicurezza-")
+os.environ["TKFTP_LINGUA"] = "it"
 os.environ["TKFTP_DATI"] = os.path.join(WORK, "dati")
 os.environ["TKFTP_VAULT_SERVICE"] = "tk-ftp-collaudo-sicurezza"
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")

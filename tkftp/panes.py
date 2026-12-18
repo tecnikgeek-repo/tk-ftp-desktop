@@ -19,6 +19,7 @@ from tkftp.style import (
     tool_btn,
 )
 from tkftp.util import IS_WIN, human_size
+from tkftp.lingua import T
 
 
 class FolderIcons(QAbstractFileIconProvider):
@@ -283,13 +284,13 @@ class Pane(QFrame):
         bl.setSpacing(8)
         prow = QHBoxLayout()
         prow.setSpacing(6)
-        self.btn_up = tool_btn("parent", "Cartella superiore (Backspace)", self.go_up, NAVY, "flat")
-        self.btn_home = tool_btn("home", "Cartella iniziale", self.go_home, NAVY, "flat")
-        self.btn_refresh = tool_btn("refresh", "Aggiorna (F5)", self.refresh, NAVY, "flat")
+        self.btn_up = tool_btn("parent", T("Cartella superiore (Backspace)"), self.go_up, NAVY, "flat")
+        self.btn_home = tool_btn("home", T("Cartella iniziale"), self.go_home, NAVY, "flat")
+        self.btn_refresh = tool_btn("refresh", T("Aggiorna (F5)"), self.refresh, NAVY, "flat")
         self.path_edit = QLineEdit(objectName="path")
-        self.path_edit.setPlaceholderText("Percorso")
+        self.path_edit.setPlaceholderText(T("Percorso"))
         self.path_edit.returnPressed.connect(lambda: self.navigate.emit(self.path_edit.text().strip()))
-        self.btn_mkdir = tool_btn("folder-plus", "Nuova cartella", None, NAVY, "flat")
+        self.btn_mkdir = tool_btn("folder-plus", T("Nuova cartella"), None, NAVY, "flat")
         for w in (self.btn_up, self.btn_home, self.btn_refresh):
             prow.addWidget(w)
         prow.addWidget(self.path_edit, 1)
@@ -353,9 +354,9 @@ class Pane(QFrame):
 # =========================================================================== locale
 class LocalPane(Pane):
     def __init__(self, show_hidden=False):
-        super().__init__("monitor", "Questo computer", False)
+        super().__init__("monitor", T("Questo computer"), False)
         self.show_hidden = show_hidden
-        self.sub.setText("I file sul tuo computer")
+        self.sub.setText(T("I file sul tuo computer"))
         self.home = os.path.expanduser("~")
         self.fs = QFileSystemModel(self)
         self._icons = FolderIcons()
@@ -371,7 +372,7 @@ class LocalPane(Pane):
         self.tree.clicked.connect(lambda i: self.navigate.emit(self.fs.filePath(i)))
         self.fs.directoryLoaded.connect(self._tree_loaded)
         self._tree_target = ""
-        self.view.hint = "Cartella vuota"
+        self.view.hint = T("Cartella vuota")
         self.navigate.connect(self.load)
         self.watch = QFileSystemWatcher(self)
         self._reload = QTimer(self, singleShot=True, interval=350)
@@ -412,7 +413,7 @@ class LocalPane(Pane):
         if path and "~" in path and os.path.isdir(path):
             path = os.path.realpath(path)  # nomi brevi 8.3 (TECNIK~1) → nomi veri, come nell'albero
         if path and not os.path.isdir(path):
-            self.footer.setText(f"Cartella non trovata: {path}")
+            self.footer.setText(T("Cartella non trovata: {0}", path))
             return
         try:
             if not path:
@@ -420,7 +421,7 @@ class LocalPane(Pane):
             else:
                 ents = listing.local_entries(path, self.show_hidden)
         except OSError as exc:
-            self.footer.setText(f"Non riesco ad aprire la cartella: {exc.strerror or exc}")
+            self.footer.setText(T("Non riesco ad aprire la cartella: {0}", exc.strerror or exc))
             return
         sel = {e.name for e in self.view.selected_entries()} if keep else set()
         if self.watch.directories():
@@ -429,7 +430,7 @@ class LocalPane(Pane):
             self.watch.addPath(path)
         self.path = path
         self.model.set_entries(path, ents, bool(path))
-        self.path_edit.setText(path or "Questo PC")
+        self.path_edit.setText(path or T("Questo PC"))
         if sel:
             for r in range(self.model.rowCount()):
                 if self.model.entry(r).name in sel:
@@ -508,21 +509,21 @@ class RemotePane(Pane):
     want_list = Signal(str, bool)   # (percorso, solo per l'albero)
 
     def __init__(self):
-        super().__init__("server", "Server", True)
-        self.sub.setText("Non connesso")
-        self.pill = QLabel("NON CONNESSO", objectName="pilloff")
+        super().__init__("server", T("Server"), True)
+        self.sub.setText(T("Non connesso"))
+        self.pill = QLabel(T("NON CONNESSO"), objectName="pilloff")
         self.head_right.addWidget(self.pill)
-        self.btn_save_site = text_btn("plus", "Salva sito", None, NAVY, "", "Salva questa connessione rapida nel gestore siti")
+        self.btn_save_site = text_btn("plus", T("Salva sito"), None, NAVY, "", T("Salva questa connessione rapida nel gestore siti"))
         self.btn_save_site.hide()
         self.head_right.addWidget(self.btn_save_site)
-        self.btn_disconnect = text_btn("unplug", "Disconnetti", None, NAVY, "", "Chiudi la connessione")
+        self.btn_disconnect = text_btn("unplug", T("Disconnetti"), None, NAVY, "", T("Chiudi la connessione"))
         self.btn_disconnect.hide()
         self.head_right.addWidget(self.btn_disconnect)
 
         self.tmodel = QStandardItemModel(self)
         self.tree.setModel(self.tmodel)
         self.tree.setAnimated(False)  # l'albero si rifà spesso: senza animazione niente righe sovrapposte
-        self.view.hint = "Cartella vuota · trascina qui i file dal computer"
+        self.view.hint = T("Cartella vuota · trascina qui i file dal computer")
         self.tree.clicked.connect(lambda i: self.navigate.emit(i.data(Qt.ItemDataRole.UserRole)))
         self.tree.expanded.connect(self._expanded)
         self.nodes = {}
@@ -550,26 +551,26 @@ class RemotePane(Pane):
         logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
         v.addWidget(logo)
         v.addSpacing(8)
-        t = QLabel("Collegati a un server")
+        t = QLabel(T("Collegati a un server"))
         t.setAlignment(Qt.AlignmentFlag.AlignCenter)
         t.setStyleSheet("font-size:22px; font-weight:800;")
         v.addWidget(t)
-        s = QLabel("Scegli un sito dal gestore, oppure scrivi indirizzo, utente e password\n"
-                   "nella connessione rapida in alto. FTP, FTPS e SFTP.")
+        s = QLabel(T("Scegli un sito dal gestore, oppure scrivi indirizzo, utente e password\n"
+                   "nella connessione rapida in alto. FTP, FTPS e SFTP."))
         s.setAlignment(Qt.AlignmentFlag.AlignCenter)
         s.setStyleSheet(f"color:{GRAY_500};")
         v.addWidget(s)
         v.addSpacing(10)
         row = QHBoxLayout()
         row.addStretch(1)
-        self.btn_open_sites = text_btn("server", "Apri il gestore siti", None, "#fff", "accent")
-        self.btn_import_fz = text_btn("import", "Importa siti", None, NAVY, "")
+        self.btn_open_sites = text_btn("server", T("Apri il gestore siti"), None, "#fff", "accent")
+        self.btn_import_fz = text_btn("import", T("Importa siti"), None, NAVY, "")
         row.addWidget(self.btn_open_sites)
         row.addWidget(self.btn_import_fz)
         row.addStretch(1)
         v.addLayout(row)
         v.addSpacing(18)
-        self.recent_title = QLabel("SITI RECENTI", objectName="cardtitle")
+        self.recent_title = QLabel(T("SITI RECENTI"), objectName="cardtitle")
         self.recent_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         v.addWidget(self.recent_title)
         self.recent_box = QWidget(objectName="canvas")
@@ -603,7 +604,7 @@ class RemotePane(Pane):
         logo.setPixmap(logo_tile(64))
         logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
         v.addWidget(logo)
-        self.busy_label = QLabel("Connessione in corso…")
+        self.busy_label = QLabel(T("Connessione in corso…"))
         self.busy_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.busy_label.setStyleSheet("font-size:17px; font-weight:800;")
         v.addWidget(self.busy_label)
@@ -618,7 +619,7 @@ class RemotePane(Pane):
         hb.addWidget(bar)
         hb.addStretch(1)
         v.addLayout(hb)
-        self.btn_cancel_connect = QPushButton("Annulla")
+        self.btn_cancel_connect = QPushButton(T("Annulla"))
         self.btn_cancel_connect.setCursor(Qt.CursorShape.PointingHandCursor)
         hb2 = QHBoxLayout()
         hb2.addStretch(1)
@@ -631,8 +632,8 @@ class RemotePane(Pane):
     # -------------------------------------------------- stato
     def show_welcome(self):
         self.stack.setCurrentIndex(0)
-        self.sub.setText("Non connesso")
-        self.pill.setText("NON CONNESSO")
+        self.sub.setText(T("Non connesso"))
+        self.pill.setText(T("NON CONNESSO"))
         self.pill.setObjectName("pilloff")
         self.pill.setStyle(self.pill.style())
         self.btn_disconnect.hide()
@@ -647,7 +648,7 @@ class RemotePane(Pane):
     def show_busy(self, text):
         self.busy_label.setText(text)
         self.stack.setCurrentIndex(1)
-        self.pill.setText("CONNESSIONE…")
+        self.pill.setText(T("CONNESSIONE…"))
         self.pill.setObjectName("pillbusy")
         self.pill.setStyle(self.pill.style())
 
@@ -657,7 +658,7 @@ class RemotePane(Pane):
         short = PROTOCOL_SHORT.get(site.protocol, "FTP")
         secure = site.protocol in ("sftp", "ftps", "ftps-implicit")
         self.sub.setText(f"{site.title}  ·  {site.user + '@' if site.user else ''}{site.host}:{site.port}")
-        self.pill.setText(f"{short} · {'PROTETTA' if secure else 'CONNESSO'}")
+        self.pill.setText(f"{short} · {T('PROTETTA') if secure else T('CONNESSO')}")
         self.pill.setObjectName("pillok")
         self.pill.setStyle(self.pill.style())
         self.btn_disconnect.show()

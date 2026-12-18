@@ -39,6 +39,7 @@ import webbrowser
 from tkftp import VERSION, vault
 from tkftp.filezilla import CHECK_WORD, ITERATIONS, _derive, _open, _seal
 from tkftp.sites import PROTOCOL_SHORT, Site, default_port, get_password, set_password
+from tkftp.lingua import T
 
 PERMESSO = "https://www.googleapis.com/auth/drive.appdata"
 _API = "https://www.googleapis.com/drive/v3/files"
@@ -146,7 +147,7 @@ class AccessoGoogle:
         """Apre il browser sulla pagina di Google e aspetta la risposta su 127.0.0.1. Ritorna l'email collegata."""
         cid, segreto = _credenziali_client()
         if not cid:
-            raise Frase("Questa versione di tk-ftp non può collegarsi a Google.")
+            raise Frase(T("Questa versione di tk-ftp non può collegarsi a Google."))
         verificatore = base64.urlsafe_b64encode(secrets.token_bytes(48)).rstrip(b"=").decode()
         sfida = base64.urlsafe_b64encode(hashlib.sha256(verificatore.encode()).digest()).rstrip(b"=").decode()
         stato = secrets.token_urlsafe(24)
@@ -161,8 +162,8 @@ class AccessoGoogle:
                     return
                 risposta.update({k: v[0] for k, v in q.items()})
                 ok = "code" in q and q.get("state", [""])[0] == stato
-                testo = ("Account Google collegato a tk-ftp. Puoi chiudere questa scheda e tornare al programma."
-                         if ok else "Collegamento annullato. Puoi chiudere questa scheda e tornare a tk-ftp.")
+                testo = (T("Account Google collegato a tk-ftp. Puoi chiudere questa scheda e tornare al programma.")
+                         if ok else T("Collegamento annullato. Puoi chiudere questa scheda e tornare a tk-ftp."))
                 pagina = (f"<!doctype html><meta charset='utf-8'><title>tk-ftp</title>"
                           f"<body style='font-family:Segoe UI,Arial,sans-serif;background:#0f172a;color:#fff;"
                           f"display:flex;align-items:center;justify-content:center;height:100vh;margin:0'>"
@@ -188,25 +189,25 @@ class AccessoGoogle:
             "state": stato, "access_type": "offline", "prompt": "consent select_account"})
         try:
             if not apri_browser(url):
-                raise Frase("Non riesco ad aprire il browser per collegare l'account Google.")
+                raise Frase(T("Non riesco ad aprire il browser per collegare l'account Google."))
             fine = time.time() + attesa
             while not risposta and time.time() < fine and not annullato():
                 server.handle_request()
         finally:
             server.server_close()
         if not risposta:
-            raise Frase("Collegamento non completato: riprova.")
+            raise Frase(T("Collegamento non completato: riprova."))
         if risposta.get("state") != stato or "code" not in risposta:
-            raise Frase("Collegamento annullato.")
+            raise Frase(T("Collegamento annullato."))
         stato_http, _, corpo = _http("POST", "https://oauth2.googleapis.com/token", urllib.parse.urlencode({
             "code": risposta["code"], "client_id": cid, "client_secret": segreto, "redirect_uri": ritorno,
             "grant_type": "authorization_code", "code_verifier": verificatore}).encode(),
             {"Content-Type": "application/x-www-form-urlencoded"})
         j = json.loads(corpo or b"{}")
         if stato_http != 200 or not j.get("refresh_token"):
-            raise Frase("Google non ha dato l'accesso: riprova.")
+            raise Frase(T("Google non ha dato l'accesso: riprova."))
         if PERMESSO not in j.get("scope", ""):
-            raise Frase("Per sincronizzare serve il permesso su Google Drive: riprova e lascia la casella spuntata.")
+            raise Frase(T("Per sincronizzare serve il permesso su Google Drive: riprova e lascia la casella spuntata."))
         vault.set_secret(VOCE_GOOGLE, j["refresh_token"])
         with self._lock:
             self._chiave, self._scade = j["access_token"], time.time() + int(j.get("expires_in", 3600)) - 60
@@ -243,14 +244,14 @@ class AccessoGoogle:
             except Exception:
                 tok = None
             if not tok:
-                raise Frase("Ricollega l'account Google dalle Impostazioni.")
+                raise Frase(T("Ricollega l'account Google dalle Impostazioni."))
             cid, segreto = _credenziali_client()
             stato, _, corpo = _http("POST", "https://oauth2.googleapis.com/token", urllib.parse.urlencode({
                 "refresh_token": tok, "client_id": cid, "client_secret": segreto,
                 "grant_type": "refresh_token"}).encode(), {"Content-Type": "application/x-www-form-urlencoded"})
             j = json.loads(corpo or b"{}")
             if stato in (400, 401) and j.get("error") in ("invalid_grant", "unauthorized_client", "invalid_client"):
-                raise Frase("Ricollega l'account Google dalle Impostazioni.")
+                raise Frase(T("Ricollega l'account Google dalle Impostazioni."))
             if stato != 200:
                 raise ErroreRete(f"token {stato}")
             self._chiave, self._scade = j["access_token"], time.time() + int(j.get("expires_in", 3600)) - 60
@@ -292,7 +293,7 @@ class Drive:
                 self._chiave = self.accesso.chiave(scaduta=self._chiave)
                 continue
             if b"storageQuotaExceeded" in (corpo or b""):
-                raise Frase("Lo spazio su Google Drive è finito.")
+                raise Frase(T("Lo spazio su Google Drive è finito."))
             raise ErroreRete(f"Drive {stato}")
 
     def account(self):
@@ -447,7 +448,7 @@ class Sincronizzatore:
             if m.get("app") != "tk-ftp":
                 continue
             if int(m.get("formato") or 0) > FORMATO:
-                raise Frase("Aggiorna tk-ftp: un altro dispositivo ha una versione più nuova.")
+                raise Frase(T("Aggiorna tk-ftp: un altro dispositivo ha una versione più nuova."))
             avviso = _decifra(m, parola) or avviso
             stati.append(m)
         cifra = self._mia_cifra(parola)

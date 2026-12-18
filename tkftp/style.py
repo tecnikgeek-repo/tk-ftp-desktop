@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QCheckBox, QDialog, QFrame, QGraphicsDropShadowEffect, QHBoxLayout, QLabel, QLineEdit, QProgressBar, QPushButton,
     QVBoxLayout,
 )
+from tkftp.lingua import T
 
 NAVY = "#0f172a"
 NAVY_2 = "#1e293b"
@@ -679,7 +680,7 @@ def tk_choice(parent, title, text, buttons, kind="ask", sub=""):
     return -1 if dlg.choice is None else dlg.choice
 
 
-def tk_input(parent, title, label, text="", ok="OK", password=False, remember=None, kind="ask"):
+def tk_input(parent, title, label, text="", ok=T("OK"), password=False, remember=None, kind="ask"):
     """Chiede una riga di testo. Con remember=testo mostra una casella; ritorna (testo, casella) o None."""
     dlg = TkDialog(parent, 440)
     dlg.head(kind_badge(kind), title, label)
@@ -692,7 +693,7 @@ def tk_input(parent, title, label, text="", ok="OK", password=False, remember=No
         box = QCheckBox(remember)
         dlg.body.addWidget(box)
     edit.returnPressed.connect(lambda: dlg._pick("ok"))
-    dlg.buttons([("Annulla", "ghost", None), (ok, "accent", "ok")])
+    dlg.buttons([(T("Annulla"), "ghost", None), (ok, "accent", "ok")])
     edit.setFocus()
     edit.selectAll()
     dlg.exec()
@@ -702,11 +703,11 @@ def tk_input(parent, title, label, text="", ok="OK", password=False, remember=No
 
 
 def tk_info(parent, title, text):
-    tk_choice(parent, title, text, [("OK", "accent")], "info")
+    tk_choice(parent, title, text, [(T("OK"), "accent")], "info")
 
 
 def tk_warn(parent, title, text):
-    tk_choice(parent, title, text, [("OK", "accent")], "warn")
+    tk_choice(parent, title, text, [(T("OK"), "accent")], "warn")
 
 
 class TkProgress(TkDialog):
@@ -727,7 +728,7 @@ class TkProgress(TkDialog):
         if cancelable:
             row = QHBoxLayout()
             row.addStretch(1)
-            b = QPushButton("Annulla")
+            b = QPushButton(T("Annulla"))
             b.setObjectName("ghost")
             b.setCursor(Qt.CursorShape.PointingHandCursor)
             b.clicked.connect(lambda: (self.canceled.emit(), self.close()))

@@ -8,6 +8,7 @@ import os
 import subprocess
 
 from tkftp import tk_linux
+from tkftp.lingua import T
 from tkftp.util import IS_LINUX, IS_MAC, IS_WIN
 
 SERVICE = os.environ.get("TKFTP_VAULT_SERVICE", "tk-ftp")  # i test usano un nome loro, mai quello vero
@@ -57,7 +58,7 @@ def set_secret(account, secret):
         cred.Persist = _PERSIST_LOCAL
         cred.UserName = account
         if not _adv.CredWriteW(ctypes.byref(cred), 0):
-            raise OSError(f"Gestione credenziali di Windows: scrittura non riuscita ({ctypes.get_last_error()})")
+            raise OSError(T("Gestione credenziali di Windows: scrittura non riuscita ({0})", ctypes.get_last_error()))
         return
     if IS_MAC:
         # in base64: «security … -w» restituisce in esadecimale le password con lettere accentate
@@ -65,12 +66,12 @@ def set_secret(account, secret):
         cmd = f'add-generic-password -U -s "{SERVICE}" -a "{account}" -l "tk-ftp" -w "{value}"\n'
         r = subprocess.run(["security", "-i"], input=cmd, capture_output=True, text=True, timeout=20)
         if r.returncode != 0 or "error" in (r.stderr or "").lower():
-            raise OSError("Portachiavi: scrittura non riuscita " + (r.stderr or "").strip()[:200])
+            raise OSError(T("Portachiavi: scrittura non riuscita {0}", (r.stderr or "").strip()[:200]))
         return
     if IS_LINUX:
         tk_linux.scrivi_segreto(SERVICE, account, raw, f"tk-ftp: {account}")
         return
-    raise OSError("portachiavi non disponibile su questo sistema")
+    raise OSError(T("portachiavi non disponibile su questo sistema"))
 
 
 def get_secret(account):

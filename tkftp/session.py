@@ -8,6 +8,7 @@ import threading
 from tkftp import listing
 from tkftp.remote import RemoteError, make_client
 from tkftp.transfers import _retryable
+from tkftp.lingua import T
 
 
 class RemoteSession:
@@ -87,11 +88,11 @@ class RemoteSession:
             except Exception:
                 pass
             self.client = None
-        self._log("status", "Disconnesso.")
+        self._log("status", T("Disconnesso."))
 
     def _run(self, fn):
         if self.client is None:
-            self._log("status", "Mi ricollego al server…")
+            self._log("status", T("Mi ricollego al server…"))
             self._do_connect()
             return fn(self.client)
         try:
@@ -101,7 +102,7 @@ class RemoteSession:
         except Exception as exc:  # noqa: BLE001
             if not _retryable(exc):
                 raise
-            self._log("error", "Connessione persa: mi ricollego…")
+            self._log("error", T("Connessione persa: mi ricollego…"))
             self._do_connect()
             return fn(self.client)
 
@@ -144,7 +145,7 @@ def scan_tree(client, path, is_dir, log=None):
             real = real_of(p)
             if expected_real is not None and not _same_path(real, expected_real):
                 if log:
-                    log("status", f"{p} porta a {real}: è un collegamento, non entro")
+                    log("status", T("{0} porta a {1}: è un collegamento, non entro", p, real))
                 out.append((p, "link"))
                 return
         else:

@@ -15,6 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tests"))
 WORK = tempfile.mkdtemp(prefix="tkftp-test-")
+os.environ["TKFTP_LINGUA"] = "it"
 os.environ["TKFTP_DATI"] = os.path.join(WORK, "dati")
 os.environ["TKFTP_VAULT_SERVICE"] = "tk-ftp-collaudo"
 os.makedirs(os.environ["TKFTP_DATI"], exist_ok=True)

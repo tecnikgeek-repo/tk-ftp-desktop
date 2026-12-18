@@ -12,12 +12,13 @@ import time
 
 from tkftp import listing
 from tkftp.remote import Cancelled, RemoteError, friendly_error, make_client
+from tkftp.lingua import T
 
 PART = ".part"          # scaricamento in corso sul computer
 TMP_UP = ".tkpart"      # caricamento in corso sul server
 WAITING, RUNNING, DONE, FAILED, CANCELLED, SKIPPED = "attesa", "corso", "fatto", "errore", "annullato", "saltato"
-STATUS_LABEL = {WAITING: "In coda", RUNNING: "In corso", DONE: "Completato", FAILED: "Non riuscito",
-                CANCELLED: "Annullato", SKIPPED: "Saltato"}
+STATUS_LABEL = {WAITING: T("In coda"), RUNNING: T("In corso"), DONE: T("Completato"), FAILED: T("Non riuscito"),
+                CANCELLED: T("Annullato"), SKIPPED: T("Saltato")}
 POLICIES = ("ask", "overwrite", "newer", "resume", "skip")
 _ids = itertools.count(1)
 
@@ -323,7 +324,7 @@ class TransferManager:
                         item.status = CANCELLED
                         break
                     if _retryable(exc) and item.attempts < 3:
-                        self._log("error", f"{item.name}: {friendly_error(exc)} · riprovo")
+                        self._log("error", T("{0}: {1} · riprovo", item.name, friendly_error(exc)))
                         time.sleep(1.0)
                         continue
                     item.status = FAILED
@@ -403,7 +404,7 @@ class TransferManager:
         elif os.path.exists(part):
             if self._leftover_action(item, self.policy) == "resume" and 0 < os.path.getsize(part) < (src.size or 1 << 62):
                 item.offset = os.path.getsize(part)
-                self._log("status", f"{item.name}: riprendo lo scaricamento interrotto ({item.offset} byte già scaricati)")
+                self._log("status", T("{0}: riprendo lo scaricamento interrotto ({1} byte già scaricati)", item.name, item.offset))
         os.makedirs(os.path.dirname(item.local) or ".", exist_ok=True)
         item.done = item.offset
         item._samples = []
@@ -446,12 +447,12 @@ class TransferManager:
         item.offset = 0
         dst = client.stat(item.remote)
         if dst is not None and dst.is_dir:
-            raise RemoteError(f"Sul server c'è una cartella che si chiama «{item.name}»: non la sostituisco con un file.")
+            raise RemoteError(T("Sul server c'è una cartella che si chiama «{0}»: non la sostituisco con un file.", item.name))
         if dst is not None and item.expect is not None and not item.attempts > 1 and not _same_remote(dst, item.expect):
             # modifica al volo: il file sul server è cambiato dopo che l'abbiamo scaricato
             if not (self.ask_changed and self.ask_changed(item, dst)):
                 item.status = SKIPPED
-                item.error = "il file sul server è cambiato: non l'ho sovrascritto"
+                item.error = T("il file sul server è cambiato: non l'ho sovrascritto")
                 return
         if dst is not None and not dst.perms and hasattr(client, "perms"):
             try:
@@ -490,7 +491,7 @@ class TransferManager:
             if t is not None and not t.is_dir and 0 < t.size < src.size and \
                     self._leftover_action(item, self.policy) == "resume":
                 item.offset = t.size
-                self._log("status", f"{item.name}: riprendo il caricamento interrotto ({item.offset} byte già sul server)")
+                self._log("status", T("{0}: riprendo il caricamento interrotto ({1} byte già sul server)", item.name, item.offset))
         item.done = item.offset
         item._samples = []
         if direct:
@@ -510,8 +511,7 @@ class TransferManager:
                 if item.offset or _connection_lost(client, exc):
                     raise
                 # il server non accetta il nome temporaneo (filtri sui nomi, permessi): carico col nome vero
-                self._log("status", f"{item.name}: il server non accetta il file temporaneo ({friendly_error(exc)}): "
-                                    "lo carico direttamente")
+                self._log("status", T("{0}: il server non accetta il file temporaneo ({1}): lo carico direttamente", item.name, friendly_error(exc)))
                 client.no_temp_upload = True
                 item.offset = item.done = 0
                 item._samples = []
@@ -547,7 +547,7 @@ class TransferManager:
                 if _connection_lost(client, exc):
                     raise
                 first = exc
-        self._log("status", f"{item.name}: il server non rinomina i file ({friendly_error(first)}): lo carico direttamente")
+        self._log("status", T("{0}: il server non rinomina i file ({1}): lo carico direttamente", item.name, friendly_error(first)))
         client.no_temp_upload = True
         item.offset = item.done = 0
         item._samples = []

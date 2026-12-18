@@ -15,6 +15,7 @@ import xml.etree.ElementTree as ET
 
 from tkftp.sites import Site, default_port
 from tkftp.util import IS_MAC, IS_WIN
+from tkftp.lingua import T
 
 PROTO_FROM_FZ = {"0": "ftp", "1": "sftp", "3": "ftps-implicit", "4": "ftps", "6": "ftp-plain"}
 PROTO_TO_FZ = {"ftp": "0", "sftp": "1", "ftps-implicit": "3", "ftps": "4", "ftp-plain": "6"}
@@ -156,10 +157,10 @@ def parse(data, phrase=None):
     try:
         root = ET.fromstring(data)
     except ET.ParseError as exc:
-        raise ValueError(f"il file non è un XML valido ({exc})")
+        raise ValueError(T("il file non è un XML valido ({0})", exc))
     servers = root.find("Servers") if root.tag == "FileZilla3" else (root if root.tag == "Servers" else None)
     if servers is None:
-        raise ValueError("non è un Gestore siti di FileZilla (manca <Servers>)")
+        raise ValueError(T("non è un Gestore siti di FileZilla (manca <Servers>)"))
     # firma dell'export delle app tk-ftp per telefono fino alla 2.0.2 (FileZilla3 version 3.66.4, platform linux)
     res.phone_export = root.get("version") == "3.66.4" and root.get("platform") == "linux"
     key = None
@@ -183,7 +184,7 @@ def parse(data, phrase=None):
                 if s is not None:
                     res.sites.append(s)
             elif e.tag == "Folder":
-                name = (e.text or "").strip() or "Gruppo"
+                name = (e.text or "").strip() or T("Gruppo")
                 walk(e, f"{group}/{name}" if group else name)
 
     walk(servers, "")

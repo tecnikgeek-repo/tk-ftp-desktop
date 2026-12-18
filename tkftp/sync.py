@@ -6,6 +6,7 @@ import os
 
 from tkftp import filezilla, vault
 from tkftp.sites import get_password
+from tkftp.lingua import T
 
 SHARED_NAME = "tk-ftp-siti.xml"
 PHRASE_ACCOUNT = "frase-cartella-condivisa"
@@ -68,10 +69,10 @@ class SharedSync:
         added, updated = self.store.merge(res.sites)
         warn = ""
         if res.encrypted and res.wrong_phrase:
-            warn = "Le password della cartella condivisa sono cifrate con un'altra frase segreta: non le ho lette."
+            warn = T("Le password della cartella condivisa sono cifrate con un'altra frase segreta: non le ho lette.")
         elif res.encrypted and not get_phrase():
-            warn = "La cartella condivisa contiene password cifrate: scrivi la frase segreta nelle Impostazioni."
+            warn = T("La cartella condivisa contiene password cifrate: scrivi la frase segreta nelle Impostazioni.")
         elif res.old_phone:
-            warn = ("La cartella condivisa contiene password solo codificate (app tk-ftp per telefono vecchia): "
-                    "aggiorna l'app e rifai l'esportazione con la frase segreta.")
+            warn = (T("La cartella condivisa contiene password solo codificate (app tk-ftp per telefono vecchia): "
+                    "aggiorna l'app e rifai l'esportazione con la frase segreta."))
         return added, updated, warn

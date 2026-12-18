@@ -21,6 +21,7 @@ import urllib.parse
 import urllib.request
 
 from tkftp.util import data_dir
+from tkftp.lingua import T
 
 REFRESH = 30 * 86400        # logo trovato: si rinnova dopo 30 giorni
 RETRY_FAILED = 1 * 86400    # logo non trovato: si riprova dopo 1 giorno
@@ -119,7 +120,7 @@ def _guarded_connection(address, *args, **kwargs):
             peer = ""
         if not _public(peer):
             sock.close()
-            raise ConnectionRefusedError(f"indirizzo locale o privato non ammesso per i loghi ({peer or address[0]})")
+            raise ConnectionRefusedError(T("indirizzo locale o privato non ammesso per i loghi ({0})", peer or address[0]))
     return sock
 
 
@@ -173,7 +174,7 @@ def _get(url, limit=MAX_BYTES, accept_error_html=False):
     """GET con redirect seguiti (anche verso altri domini, mai verso indirizzi locali). Con accept_error_html anche
     le pagine con errore (503 manutenzione, 401/403/404) restituiscono il loro HTML: spesso hanno i <link rel=icon>."""
     if urllib.parse.urlsplit(url).scheme.lower() not in ("http", "https"):
-        raise ValueError("indirizzo non ammesso")
+        raise ValueError(T("indirizzo non ammesso"))
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
     try:
         r = _opener().open(req, timeout=TIMEOUT)
@@ -185,7 +186,7 @@ def _get(url, limit=MAX_BYTES, accept_error_html=False):
     with r:
         data = r.read(limit + 1)
         if len(data) > limit:
-            raise ValueError("file troppo grande")
+            raise ValueError(T("file troppo grande"))
         return r.geturl(), r.headers.get("Content-Type", ""), data
 
 
@@ -379,7 +380,7 @@ def set_manual(site, path):
     from PySide6.QtGui import QImage
     img = QImage(path)
     if img.isNull():
-        raise ValueError("immagine non leggibile")
+        raise ValueError(T("immagine non leggibile"))
     _store(site, img, "manuale", manual=True)
     return logo_file(site.id)
 

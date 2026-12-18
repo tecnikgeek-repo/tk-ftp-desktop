@@ -5,6 +5,7 @@ import sys
 import tempfile
 import time
 
+os.environ["TKFTP_LINGUA"] = "it"
 os.environ["TKFTP_VAULT_SERVICE"] = "tk-ftp-prova-gdrive"
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 

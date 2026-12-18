@@ -21,6 +21,7 @@ if os.path.isdir(DEV_SITE):
 SHOTS = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "tests", "schermate"))
 os.makedirs(SHOTS, exist_ok=True)
 WORK = tempfile.mkdtemp(prefix="tkftp-ui-")
+os.environ["TKFTP_LINGUA"] = "it"
 os.environ["TKFTP_DATI"] = os.path.join(WORK, "dati")
 os.environ["TKFTP_VAULT_SERVICE"] = "tk-ftp-collaudo-ui"
 os.makedirs(os.environ["TKFTP_DATI"])

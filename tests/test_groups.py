@@ -12,6 +12,7 @@ if os.path.isdir(DEV_SITE):
     import site
     site.addsitedir(DEV_SITE)
 WORK = tempfile.mkdtemp(prefix="tkftp-gruppi-")
+os.environ["TKFTP_LINGUA"] = "it"
 os.environ["TKFTP_DATI"] = WORK
 os.environ["TKFTP_VAULT_SERVICE"] = "tk-ftp-collaudo-gruppi"
 
