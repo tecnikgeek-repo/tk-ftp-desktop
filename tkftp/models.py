@@ -217,7 +217,7 @@ QUEUE_TABS = {
 
 
 class QueueModel(QAbstractTableModel):
-    cols = [T("File"), "Da → A", T("Dimensione"), T("Avanzamento"), T("Stato")]
+    cols = [T("File"), T("Da → A"), T("Dimensione"), T("Avanzamento"), T("Stato")]
 
     def __init__(self, manager, tab="coda", parent=None):
         super().__init__(parent)

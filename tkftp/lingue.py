@@ -2861,7 +2861,7 @@ TESTI = {
     ),
     'Cerca per nome, indirizzo o utente': (
         'Search by name, address or user',
-        'Rechercher par nom, adresse ou utilisateur',
+        'Nom, adresse ou utilisateur',
         'Buscar por nombre, dirección o usuario',
         'Поиск по имени, адресу или логину',
         '按名称、地址或用户名搜索',
@@ -2916,10 +2916,10 @@ TESTI = {
         '私钥文件路径 (OpenSSH)',
     ),
     'Es. /public_html (vuoto = quella del server)': (
-        "E.g. /public_html (empty = the server's own)",
-        'Ex. /public_html (vide = celui du serveur)',
-        'Ej. /public_html (vacío = la del servidor)',
-        'Напр. /public_html (пусто = папка сервера)',
+        'E.g. /public_html (optional)',
+        'Ex. /public_html (facultatif)',
+        'Ej. /public_html (opcional)',
+        'Напр. /public_html',
         '例如 /public_html（留空 = 服务器默认）',
     ),
     'Cartella del computer da aprire (facoltativa)': (
@@ -3656,6 +3656,13 @@ TESTI = {
         'Actualizar',
         'Обновить',
         '立即更新',
+    ),
+    'Da → A': (
+        'From → To',
+        'De → Vers',
+        'De → A',
+        'Откуда → Куда',
+        '从 → 到',
     ),
     'Password': (
         'Password',

@@ -877,8 +877,7 @@ class BenvenutoDialog(_Centrata, QDialog):
         from PySide6.QtWidgets import QCheckBox
         self.lic = lic
         self.setWindowTitle(nome_app)
-        self.setMinimumWidth(500)
-        self.setMaximumWidth(560)
+        self.setFixedWidth(540)
         self.setStyleSheet(
             f"QDialog {{ background: {NAVY}; }} QLabel {{ color: #ffffff; background: transparent; }}"
             "#tkTit { font-size: 19px; font-weight: 800; }"
@@ -935,10 +934,13 @@ class BenvenutoDialog(_Centrata, QDialog):
         scorri.setStyleSheet("QScrollArea { background: transparent; } QScrollArea > QWidget > QWidget { background: transparent; }")
         schermo = QGuiApplication.primaryScreen()
         alto = schermo.availableGeometry().height() if schermo is not None else 800
-        scorri.setMaximumHeight(max(160, alto - 330))   # resta posto per titolo, casella e «Inizia»
-        corpo.adjustSize()
-        scorri.setMinimumHeight(min(corpo.sizeHint().height() + 4, max(160, alto - 330)))
         lay.addWidget(scorri, 1)
+        for t in corpo.findChildren(QLabel):
+            t.ensurePolished()
+        # altezza giusta alla larghezza vera della finestra: i testi cambiano lunghezza con la lingua
+        serve = cl.heightForWidth(540 - 24 * 2) + 4
+        scorri.setMinimumHeight(min(serve, max(160, alto - 330)))   # resta posto per titolo, casella e «Inizia»
+        scorri.setMaximumHeight(serve)
 
         box = QFrame()
         box.setObjectName("tkBox")

@@ -272,6 +272,9 @@ class SiteManager(QDialog):
         g.setRowStretch(r, 1)
         g.setColumnStretch(0, 1)
         g.setColumnStretch(1, 1)
+        for c in (self.f_group, self.f_proto, self.f_logon, self.f_mode):  # due colonne uguali, anche con voci lunghe
+            c.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+            c.setMinimumContentsLength(8)
         rl.addWidget(scroll, 1)
         self.form = form_w
 

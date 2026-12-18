@@ -99,7 +99,7 @@ def run(fase, cartella):
             try:
                 c.connect()
                 break
-            except (remote.CertQuestion, remote.HostKeyQuestion) as q:
+            except (remote.CertQuestion, remote.HostKeyQuestion, remote.PlainQuestion) as q:
                 q.accept()
         nome = f"/store-{fase}-{protocollo}.txt"
         c.upload(io.BytesIO("àèìòù tk-ftp".encode()), nome)
