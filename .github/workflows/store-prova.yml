@@ -1,0 +1,146 @@
+name: Pacchetto Microsoft Store di prova
+# Solo prova: non pubblica niente e non tocca i pacchetti scaricabili dal sito.
+on:
+  push:
+    branches: [store]
+permissions:
+  contents: read
+jobs:
+  msix:
+    runs-on: windows-2025
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: pip install "pyside6-essentials==6.12.*" paramiko certifi nuitka pyftpdlib pyopenssl
+      # accesso all'account Google: client OAuth «App desktop» dal segreto del repo, mai scritto nel codice
+      - name: Client OAuth
+        shell: bash
+        env:
+          TK_FTP_OAUTH: ${{ secrets.TK_FTP_OAUTH }}
+        run: python -c "import json,os; j=json.loads(os.environ['TK_FTP_OAUTH']); open('tkftp/_oauth.py','w').write('CLIENT_ID = %r' % j['client_id'] + chr(10) + 'CLIENT_SECRET = %r' % j['client_secret'] + chr(10))"
+      - name: Il programma dal sorgente funziona come prima
+        shell: pwsh
+        timeout-minutes: 12
+        run: |
+          New-Item -ItemType Directory dist,prove | Out-Null
+          python tests\prova_lingue.py
+          if ($LASTEXITCODE) { throw "traduzioni incomplete" }
+          python run.py --selftest dist\sorgente.png
+          Get-Content dist\sorgente.txt
+          if ((Get-Content dist\sorgente.txt -Raw) -notmatch '^OK') { throw "selftest del sorgente fallito" }
+          python tests\test_core.py
+          if ($LASTEXITCODE) { throw "collaudo del nucleo fallito" }
+      - name: Compilazione con Nuitka
+        run: python pacchetti/nuitka/fai_nuitka.py
+      - name: Prova del programma compilato, fuori dallo Store
+        shell: pwsh
+        timeout-minutes: 10
+        run: |
+          $p = Start-Process compilato\tk-ftp\tk-ftp.exe -ArgumentList '--selftest',"`"$PWD\dist\compilato.png`"" -PassThru
+          if (-not $p.WaitForExit(120000)) { throw "il programma compilato non risponde" }
+          Get-Content dist\compilato.txt
+          if ((Get-Content dist\compilato.txt -Raw) -notmatch '^OK') { throw "selftest del compilato fallito" }
+          foreach ($l in 'en','fr','es','ru','zh','it') {
+            $env:TKFTP_LINGUA = $l
+            $p = Start-Process compilato\tk-ftp\tk-ftp.exe -ArgumentList '--selftest',"`"$PWD\dist\lingua-$l.png`"" -PassThru
+            if (-not $p.WaitForExit(60000)) { throw "non risponde in $l" }
+            if ((Get-Content "dist\lingua-$l.txt" -Raw) -notmatch '^OK') { throw "selftest fallito in $l" }
+          }
+      - name: Pacchetto Store
+        shell: pwsh
+        run: |
+          python pacchetti/store/fai_msix.py
+          if ($LASTEXITCODE -ne 0) { throw "pacchetto non riuscito" }
+          Copy-Item dist\*.msix prove\
+          $v = python -c "from tkftp import VERSION as v;a=v.split('.');print('.'.join(a[:2]+[str(int(a[2])+1)]))"
+          python pacchetti/store/fai_msix.py $v
+          if ($LASTEXITCODE -ne 0) { throw "secondo pacchetto non riuscito" }
+          Move-Item "dist\tk-ftp-store-$v.msix" prove\
+      - name: Firma usa e getta, valida solo su questa macchina
+        shell: powershell
+        run: |
+          $c = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=tk-ftp Prova' -CertStoreLocation Cert:\CurrentUser\My
+          Export-Certificate -Cert $c -FilePath prova.cer | Out-Null
+          Import-Certificate -FilePath prova.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+          Import-Certificate -FilePath prova.cer -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+          $st = (Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64\signtool.exe' | Select-Object -Last 1).FullName
+          Get-ChildItem prove\*.msix | ForEach-Object { & $st sign /fd SHA256 /sha1 $c.Thumbprint $_.FullName; if ($LASTEXITCODE) { throw "firma non riuscita" } }
+      - name: Installazione, dati del sito, FileZilla, connessioni, aggiornamento, disinstallazione
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $utf = New-Object Text.UTF8Encoding($false)
+          # chi usava la versione del sito: un sito salvato, la sua password in Gestione credenziali e la lingua italiana
+          $dati = "$env:LOCALAPPDATA\Programs\tk-ftp\Dati"; New-Item -ItemType Directory -Force $dati | Out-Null
+          python tests\prepara_store.py $dati
+          if ($LASTEXITCODE) { throw "preparazione non riuscita" }
+          $prima = (Get-FileHash "$dati\siti.json").Hash
+          # chi usa FileZilla sullo stesso computer
+          New-Item -ItemType Directory -Force "$env:APPDATA\FileZilla" | Out-Null
+          [IO.File]::WriteAllText("$env:APPDATA\FileZilla\sitemanager.xml", '<?xml version="1.0" encoding="UTF-8"?><FileZilla3><Servers><Server><Host>ftp.example.com</Host><Port>21</Port><Protocol>0</Protocol><Logontype>2</Logontype><User>prova</User><Name>Esempio</Name></Server></Servers></FileZilla3>', $utf)
+          $srv = Start-Process python -ArgumentList 'tests\servers.py',"$env:RUNNER_TEMP\server",'2121' -PassThru -WindowStyle Hidden
+          foreach ($i in 1..30) { if ((Test-NetConnection 127.0.0.1 -Port 2124 -WarningAction SilentlyContinue).TcpTestSucceeded) { break }; Start-Sleep 1 }
+          $D = "$env:USERPROFILE\Documents\prova-store"; New-Item -ItemType Directory -Force $D | Out-Null
+          $m = Get-ChildItem prove\*.msix | Sort-Object Name
+          $no = @()
+          function Prova($fase) {
+            $p = Get-AppxPackage TecnikGeek.tk-ftp.Prova
+            Invoke-CommandInDesktopPackage -PackageFamilyName $p.PackageFamilyName -AppId TkFtp -Command "$($p.InstallLocation)\tk-ftp.exe" -Args "--prova-store $fase `"$D`""
+            foreach ($i in 1..75) { if (Test-Path "$D\$fase.json") { break }; Start-Sleep 2 }
+            if (-not (Test-Path "$D\$fase.json")) { throw "la prova $fase non ha risposto" }
+            Start-Sleep 2; Copy-Item "$D\$fase.json" "dist\store-$fase.json"
+            Get-Content "$D\$fase.json" -Encoding UTF8 | Write-Host
+            Get-Content "$D\$fase.json" -Encoding UTF8 -Raw | ConvertFrom-Json
+          }
+          Add-AppxPackage $m[0].FullName
+          $a = Prova prima
+          # la copia per la modifica al volo si vede anche da fuori (editor, Esplora file)
+          if (-not (Test-Path $a.file_modifica)) { $no += "file della modifica al volo non visibile da fuori: $($a.file_modifica)" }
+          Add-AppxPackage $m[1].FullName
+          $b = Prova dopo
+          $sempre = 'da_store','siti_della_versione_sito','password_della_versione_sito','lingua_della_versione_sito','filezilla_trovato','filezilla_letto','portachiavi','modifica_al_volo','ritorno_google','client_google','internet_tls','ftp','sftp','chiave_server_ricordata'
+          foreach ($k in $sempre + 'scrive_dati') { if ($a.$k -ne $true) { $no += "prima: $k" } }
+          foreach ($k in $sempre + 'dati_conservati') { if ($b.$k -ne $true) { $no += "dopo: $k" } }
+          foreach ($x in $a,$b) { if ("$($x.runtime)" -notmatch '^OK') { $no += "$($x.fase): runtime" } }
+          Get-AppxPackage TecnikGeek.tk-ftp.Prova | Remove-AppxPackage
+          if ((Get-FileHash "$dati\siti.json").Hash -ne $prima) { $no += 'i dati della versione del sito sono cambiati' }
+          $srv | Stop-Process -Force
+          if ($no) { throw ($no -join '; ') }
+      - name: Apertura dal menu Start
+        if: always()
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-AppxPackage (Get-ChildItem prove\*.msix | Sort-Object Name)[0].FullName
+          $p = Get-AppxPackage TecnikGeek.tk-ftp.Prova
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $t = Get-Date; explorer.exe "shell:AppsFolder\$($p.PackageFamilyName)!TkFtp"
+          foreach ($i in 1..160) { $w = Get-Process tk-ftp -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 }; if ($w) { break }; Start-Sleep -Milliseconds 250 }
+          if (-not $w) { throw "tk-ftp non si apre" }
+          "aperto in $([math]::Round(((Get-Date)-$t).TotalSeconds,1)) s, finestra «$($w.MainWindowTitle)»"; Start-Sleep 5
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $g = New-Object System.Drawing.Bitmap $b.Width,$b.Height
+          [System.Drawing.Graphics]::FromImage($g).CopyFromScreen(0,0,0,0,$g.Size); $g.Save("$PWD\dist\avvio-menu-start.png")
+          Get-Process tk-ftp | Stop-Process -Force; Start-Sleep 2
+          $p | Remove-AppxPackage
+      - name: Controllo di certificazione Microsoft (WACK)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 20
+        shell: powershell
+        run: |
+          $k = 'C:\Program Files (x86)\Windows Kits\10\App Certification Kit\appcert.exe'
+          if (-not (Test-Path $k)) { "WACK non presente"; exit 0 }
+          & $k reset | Out-Null
+          & $k test -appxpackagepath (Get-ChildItem prove\*.msix | Sort-Object Name)[0].FullName -reportoutputpath "$PWD\dist\wack.xml"
+          [xml]$x = Get-Content "$PWD\dist\wack.xml"
+          "ESITO GENERALE: $($x.REPORT.OVERALL_RESULT)"
+          $x.SelectNodes('//TEST') | ForEach-Object { "$($_.RESULT.InnerText) | opz=$($_.OPTIONAL) | $($_.NAME)"; if ($_.RESULT.InnerText -ne 'PASS') { $_.MESSAGES.MESSAGE | Select-Object -First 6 | ForEach-Object { "    $($_.TEXT)" } } }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: store-prova
+          retention-days: 14
+          path: |
+            dist/

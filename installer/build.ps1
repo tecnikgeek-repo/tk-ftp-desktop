@@ -63,7 +63,9 @@ foreach ($plug in @('platforms\qwindows.dll', 'styles\qmodernwindowsstyle.dll', 
     }
 }
 New-Item -ItemType Directory -Force "$dps\translations" | Out-Null
-Copy-Item "$ps\translations\qtbase_it.qm" "$dps\translations\" -ErrorAction SilentlyContinue
+foreach ($c in 'it', 'fr', 'es', 'ru', 'zh_CN') {  # testi delle finestre standard di Qt
+    Copy-Item "$ps\translations\qtbase_$c.qm" "$dps\translations\" -ErrorAction Stop
+}
 
 # accesso all'account Google: client OAuth «App desktop» scritto in tkftp\_oauth.py SOLO per la build (fuori dal repo)
 $oauthJson = if ($env:TKFTP_OAUTH_JSON) { $env:TKFTP_OAUTH_JSON } else { Join-Path $env:USERPROFILE '.tk-ftp\oauth-desktop.json' }
