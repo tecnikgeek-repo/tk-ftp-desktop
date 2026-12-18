@@ -61,7 +61,7 @@ class Entry:
     @property
     def type_label(self):
         if self.is_dir:
-            return "Cartella" + (" (collegamento)" if self.is_link else "")
+            return "Cartella (collegamento)" if self.is_link else "Cartella"
         e = self.ext
         return f"File {e.upper()}" if e else "File"
 

@@ -1158,9 +1158,9 @@ class InformazioniDialog(_Centrata, QDialog):
         chiudi.clicked.connect(self.accept)
         riga2.addWidget(chiudi, 1)
         lay.addLayout(riga2)
-        link = QLabel(f"<a href='{TERMINI}' style='color:{chiaro};text-decoration:none;'>Termini</a> &nbsp;·&nbsp; "
-                      f"<a href='{PRIVACY}' style='color:{chiaro};text-decoration:none;'>Privacy</a> &nbsp;·&nbsp; "
-                      f"<a href='{CONTATTI}' style='color:{chiaro};text-decoration:none;'>Contatti</a>")
+        link = QLabel(" &nbsp;·&nbsp; ".join(
+            f"<a href='{u}' style='color:{chiaro};text-decoration:none;'>{t}</a>"
+            for t, u in (("Termini", TERMINI), ("Privacy", PRIVACY), ("Contatti", CONTATTI))))
         link.setObjectName("tkInfoLink")
         link.setTextFormat(Qt.TextFormat.RichText)
         link.setOpenExternalLinks(True)

@@ -105,3 +105,11 @@ def data(giorno=None):
 def decimale(testo):
     """Virgola o punto nei numeri già scritti col punto."""
     return testo if LINGUA in ("en", "zh") else testo.replace(".", ",")
+
+
+def data_ora(t, corta=False):
+    """Data e ora di un file; corta = anno a due cifre, per le colonne strette."""
+    import time
+    a = "%y" if corta else "%Y"
+    return time.strftime({"en": f"%d %b {a}", "zh": "%Y-%m-%d", "ru": f"%d.%m.{a}"}.get(LINGUA, f"%d/%m/{a}") + " %H:%M",
+                         time.localtime(t))

@@ -14,6 +14,7 @@ import socket
 import ssl
 import stat as _stat
 
+from tkftp.lingua import T, data
 from tkftp.util import conta
 from tkftp import listing, trust
 from tkftp.listing import Entry
@@ -93,12 +94,12 @@ def friendly_error(exc):
         if text.startswith("530"):
             return "Accesso negato: utente o password errati."
         if text.startswith("550"):
-            return "Operazione non permessa o file inesistente (" + text + ")."
-        return "Il server ha rifiutato: " + text
+            return f"Operazione non permessa o file inesistente ({text})."
+        return f"Il server ha rifiutato: {text}"
     if isinstance(exc, ftplib.error_temp):
-        return "Errore temporaneo del server: " + str(exc)
+        return f"Errore temporaneo del server: {exc}"
     if isinstance(exc, ssl.SSLError):
-        return "Errore TLS: " + (exc.reason or str(exc))
+        return f"Errore TLS: {exc.reason or exc}"
     if isinstance(exc, OSError) and exc.errno is None and exc.args:
         return str(exc.args[0])
     if isinstance(exc, OSError):
@@ -110,7 +111,7 @@ def friendly_error(exc):
         if isinstance(exc, IOError) and getattr(exc, "errno", None) == 2:
             return "File o cartella inesistente."
         if isinstance(exc, paramiko.SSHException):
-            return "Errore SSH: " + str(exc)
+            return f"Errore SSH: {exc}"
     except ImportError:
         pass
     return str(exc) or exc.__class__.__name__
@@ -181,7 +182,7 @@ def _cert_info(der):
         info["soggetto"] = cn(c.subject)
         info["emittente"] = cn(c.issuer)
         until = getattr(c, "not_valid_after_utc", None) or c.not_valid_after
-        info["scadenza"] = until.strftime("%d/%m/%Y")
+        info["scadenza"] = data(until.timetuple())
     except Exception:
         pass
     return info
@@ -712,8 +713,7 @@ class SftpClient:
             t.auth_password(user, pw)
         except paramiko.BadAuthenticationType as exc:
             if "keyboard-interactive" not in exc.allowed_types:
-                raise AuthError("Il server non accetta la password (metodi ammessi: "
-                                + ", ".join(exc.allowed_types) + ").") from None
+                raise AuthError(f"Il server non accetta la password (metodi ammessi: {', '.join(exc.allowed_types)}).") from None
             t.auth_interactive(user, lambda title, instr, prompts: [pw for _p, _echo in prompts])
         except paramiko.AuthenticationException:
             raise AuthError("Accesso negato: utente o password errati.") from None
@@ -796,7 +796,7 @@ class SftpClient:
         self.sftp.chmod(path, int(octal, 8))
 
     def download(self, remote, fh, offset=0, progress=None, cancel=None):
-        self._log("cmd", f"get {remote}" + (f" (riprende da {offset} byte)" if offset else ""))
+        self._log("cmd", f"get {remote} (riprende da {offset} byte)" if offset else f"get {remote}")
         with self.sftp.open(remote, "rb") as rf:
             size = rf.stat().st_size
             if offset:
@@ -814,7 +814,7 @@ class SftpClient:
         self._log("resp", "trasferimento completato")
 
     def upload(self, fh, remote, offset=0, progress=None, cancel=None):
-        self._log("cmd", f"put {remote}" + (f" (riprende da {offset} byte)" if offset else ""))
+        self._log("cmd", f"put {remote} (riprende da {offset} byte)" if offset else f"put {remote}")
         if offset:
             fh.seek(offset)
         with self.sftp.open(remote, "r+b" if offset else "wb") as wf:

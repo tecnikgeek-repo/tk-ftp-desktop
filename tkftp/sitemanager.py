@@ -623,7 +623,7 @@ class SiteManager(QDialog):
         c = self.current.copy()
         import uuid
         c.id = uuid.uuid4().hex
-        c.name = (self.current.title + " (copia)")
+        c.name = f"{self.current.title} (copia)"
         c.last_used = 0
         self.store.upsert(c, get_password(self.current) or None)
         self.rebuild(c.id)
@@ -700,7 +700,8 @@ class SiteManager(QDialog):
         """Suggerimento discreto accanto al campo quando la ricerca automatica non ha trovato il logo."""
         from tkftp import logos
         failed = self.current is not None and logos.last_failed(self.current.id)
-        self.l_web.setText("SITO WEB (PER IL LOGO)" + ("  ·  LOGO NON TROVATO: SCRIVI L'INDIRIZZO DEL SITO" if failed else ""))
+        self.l_web.setText("SITO WEB (PER IL LOGO)  ·  LOGO NON TROVATO: SCRIVI L'INDIRIZZO DEL SITO" if failed else
+                           "SITO WEB (PER IL LOGO)")
         self.l_web.setStyleSheet("color:#b45309;" if failed else "")
 
     def logo_changed(self, site_id):

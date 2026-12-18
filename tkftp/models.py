@@ -1,7 +1,6 @@
 """Modelli Qt: elenco file (locale e remoto, cartelle sempre in cima) e coda trasferimenti."""
 import json
 import os
-import time
 
 from PySide6.QtCore import QAbstractTableModel, QByteArray, QMetaType, QMimeData, QModelIndex, QRectF, Qt, QUrl
 from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath
@@ -10,6 +9,7 @@ from PySide6.QtWidgets import QStyle, QStyledItemDelegate
 from tkftp import transfers
 from tkftp.listing import Entry
 from tkftp.style import ACCENT, ACCENT_D, GRAY_200, GRAY_500, GREEN, NAVY, RED, ic, kind_icon
+from tkftp.lingua import T, data_ora
 from tkftp.util import human_size, human_speed
 
 MIME_REMOTE = "application/x-tkftp-remote"
@@ -20,8 +20,7 @@ PARENT = ".."
 def fmt_time(t):
     if not t:
         return ""
-    lt = time.localtime(t)
-    return time.strftime("%d/%m/%y %H:%M", lt)  # anno a 2 cifre: colonna più stretta, più spazio ai nomi
+    return data_ora(t, True)  # anno a 2 cifre: colonna più stretta, più spazio ai nomi
 
 
 class FileModel(QAbstractTableModel):
@@ -259,7 +258,7 @@ class QueueModel(QAbstractTableModel):
         c = index.column()
         if role == Qt.ItemDataRole.DisplayRole:
             if c == 0:
-                return it.name + ("  (cartella)" if it.is_dir else "")
+                return (f"{it.name}  (cartella)" if it.is_dir else it.name)
             if c == 1:
                 ldir = it.local if it.is_dir else os.path.dirname(it.local)
                 rdir = it.remote if it.is_dir else (it.remote.rsplit("/", 1)[0] or "/")
@@ -282,7 +281,7 @@ class QueueModel(QAbstractTableModel):
                 return QColor(GRAY_500)
         elif role == Qt.ItemDataRole.ToolTipRole:
             return f"{it.name}\nLocale: {it.local}\nServer: {it.site.title} {it.remote}" + (
-                f"\nErrore: {it.error}" if it.error else "")
+                "\n" + f"Errore: {it.error}" if it.error else "")
         elif role == Qt.ItemDataRole.UserRole:
             return it
         return None

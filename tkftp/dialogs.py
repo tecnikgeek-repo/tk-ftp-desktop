@@ -1,7 +1,6 @@
 """Finestre di tk-ftp: Informazioni, Impostazioni, aggiornamento, file già esistente, chiave SSH, certificato,
 permessi, file modificato. Tutte nel nostro stile (scheda navy senza barra di sistema)."""
 import os
-import time
 
 from PySide6.QtCore import QRegularExpression, Qt
 from PySide6.QtGui import QGuiApplication, QRegularExpressionValidator
@@ -12,6 +11,7 @@ from PySide6.QtWidgets import (
 
 from tkftp import APP_TITLE, VERSION
 from tkftp.listing import octal_to_perms, perms_to_octal
+from tkftp.lingua import T, data_ora
 from tkftp.style import ACCENT, NAVY_3, TkDialog, ic, kind_badge, logo_tile, text_btn, tk_warn
 from tkftp.util import IS_LINUX, IS_MAC, human_size
 
@@ -20,7 +20,7 @@ PHRASE_MIN = 12  # frase segreta della cartella condivisa: minimo per quelle nuo
 
 
 def _fmt(t):
-    return time.strftime("%d/%m/%Y %H:%M", time.localtime(t)) if t else "data sconosciuta"
+    return data_ora(t) if t else "data sconosciuta"
 
 
 class UpdateDialog(TkDialog):
@@ -30,8 +30,8 @@ class UpdateDialog(TkDialog):
         super().__init__(parent, 460)
         self.choice = "later"
         self.head(logo_tile(52), f"È disponibile {APP_TITLE} {manifest['version']}",
-                  f"Stai usando la versione {VERSION}" +
-                  (f" · pubblicata il {manifest['date']}" if manifest.get("date") else ""))
+                  f"Stai usando la versione {VERSION} · pubblicata il {manifest['date']}" if manifest.get("date")
+                  else f"Stai usando la versione {VERSION}")
         notes = manifest.get("notes") or []
         if notes:
             card = QFrame(objectName="acard")
@@ -71,7 +71,7 @@ class OverwriteDialog(TkDialog):
     def __init__(self, parent, item, src, dst):
         super().__init__(parent, 520)
         up = item.direction == "up"
-        self.head(kind_badge("ask"), "Il file esiste già", f"«{item.name}» " + ("sul server" if up else "sul computer"))
+        self.head(kind_badge("ask"), "Il file esiste già", f"«{item.name}» sul server" if up else f"«{item.name}» sul computer")
         cards = QHBoxLayout()
         cards.setSpacing(10)
         for title, e, where in (("QUELLO CHE ARRIVA", src, "dal computer" if up else "dal server"),

@@ -195,7 +195,7 @@ def apply_update(path, relaunch=True, new_version=""):
         bundle = mac_bundle_path()
         parent = os.path.dirname(bundle)
         if not (os.access(parent, os.W_OK) and os.access(bundle, os.W_OK)):
-            raise PermissionError("non hai i permessi per sostituire «" + bundle + "»")
+            raise PermissionError(f"non hai i permessi per sostituire «{bundle}»")
         script = os.path.join(download_dir(), "applica-aggiornamento.sh")
         with open(script, "w", encoding="utf-8") as fh:
             fh.write(MAC_SCRIPT)

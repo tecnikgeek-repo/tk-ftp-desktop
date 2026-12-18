@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (
 
 from tkftp import (APP_TITLE, URL_SORGENTE, VERSION, editwatch, gdrive, filezilla, lingua, listing, logos, pro, remote,
                    style, sync, transfers, updater)
-from tkftp.lingua import LINGUA, T
+from tkftp.lingua import LINGUA, T, data_ora
 from tkftp.store import da_store
 from tkftp.util import conta
 from tkftp.tk_licenza_qt import benvenuto, dentro_lo_schermo, testata_compatta
@@ -725,8 +725,8 @@ class MainWindow(QMainWindow):
         loop.exec()
         t.stop()
         bad = [it for it in self.tm.group_items(tag) if it.status != transfers.DONE]
-        self.status("Trascinamento: " + (f"{conta(len(bad), 'file non riuscito', 'file non riusciti')}" if bad
-                                         else "file pronti, li copia Esplora file"))
+        self.status(f"Trascinamento: {conta(len(bad), 'file non riuscito', 'file non riusciti')}" if bad
+                    else "Trascinamento: file pronti, li copia Esplora file")
         return [p for p in out if os.path.exists(p)]
 
     def _ask_overwrite_thread(self, item, src, dst):
@@ -864,20 +864,20 @@ class MainWindow(QMainWindow):
                 w.dirty = w._sig() != w.base
                 if after is not None:
                     w.remote_sig = (after.size, after.mtime)
-                w.state = "Caricato alle " + time.strftime("%H:%M:%S")
+                w.state = f"Caricato alle {time.strftime('%H:%M:%S')}"
                 self.status(f"«{w.name}» ricaricato su {w.site.title}")
             else:
                 # resta da caricare («Carica ora» o il prossimo salvataggio): niente domanda ripetuta ogni secondo
                 self.edits.accept_current(w)
                 w.dirty = True
                 w.state = ("Non caricato: il file sul server è cambiato" if item.status == transfers.SKIPPED and
-                           item.error else "Caricamento non riuscito: " + (item.error or "annullato"))
+                           item.error else f"Caricamento non riuscito: {item.error or 'annullato'}")
                 self._log_thread("error", f"{w.name}: {w.state}")
         self._refresh_edits()
 
     def _ask_changed_thread(self, item, entry):
         """Dal thread del trasferimento: il file sul server è cambiato dopo che l'hai aperto. Sovrascrivo?"""
-        when = time.strftime("%d/%m/%Y %H:%M", time.localtime(entry.mtime)) if entry.mtime else "data sconosciuta"
+        when = data_ora(entry.mtime) if entry.mtime else "data sconosciuta"
         return self.bridge.call_blocking(lambda: tk_choice(
             self, "Il file sul server è cambiato",
             f"«{item.name}» su {item.site.title} è stato modificato dopo che l'hai aperto (ora: {human_size(entry.size)}, "
@@ -1036,8 +1036,10 @@ class MainWindow(QMainWindow):
         sel = self.local_pane.selected_paths()
         if not sel:
             return
-        what = f"«{sel[0][1].name}»" if len(sel) == 1 else f"{len(sel)} elementi"
-        if tk_choice(self, "Spostare nel cestino?", f"{what} dal computer (puoi " + ("recuperarlo" if len(sel) == 1 else "recuperarli") + " dal cestino).",
+        what = f"«{sel[0][1].name}»" if len(sel) == 1 else conta(len(sel), "elemento", "elementi")
+        if tk_choice(self, "Spostare nel cestino?", 
+                     f"{what} dal computer (puoi recuperarlo dal cestino)." if len(sel) == 1 else
+                     f"{what} dal computer (puoi recuperarli dal cestino).",
                      [("Annulla", "ghost"), ("Sposta nel cestino", "accent")], "warn") != 1:
             return
         bad = []
@@ -1046,7 +1048,7 @@ class MainWindow(QMainWindow):
             if not (r[0] if isinstance(r, tuple) else r):
                 bad.append(os.path.basename(p))
         if bad:
-            tk_warn(self, APP_TITLE, "Non riesco a spostare nel cestino:\n" + "\n".join(bad))
+            tk_warn(self, APP_TITLE, "Non riesco a spostare nel cestino:" + "\n" + "\n".join(bad))
         self.local_pane.refresh()
 
     def _drop_on_local(self, data, target):
@@ -1184,7 +1186,7 @@ class MainWindow(QMainWindow):
         sel = self.remote_pane.selected_paths()
         if not sel or not self.connected:
             return
-        what = f"«{sel[0][1].name}»" if len(sel) == 1 else f"{len(sel)} elementi"
+        what = f"«{sel[0][1].name}»" if len(sel) == 1 else conta(len(sel), "elemento", "elementi")
         dirs = any(e.is_dir and not e.is_link for _, e in sel)
         site = self.site
         if not dirs:
@@ -1193,7 +1195,7 @@ class MainWindow(QMainWindow):
                 return
             self.status("Eliminazione in corso…", 0)
             self._remote_job(lambda c: delete_plan(c, [(p, "file") for p, _e in sel]),
-                             ("Eliminato " if len(sel) == 1 else "Eliminati ") + what)
+                             f"Eliminato {what}" if len(sel) == 1 else f"Eliminati {what}")
             return
         # cartelle: prima si conta cosa c'è dentro (senza seguire i collegamenti), poi si chiede col numero esatto
         self._scan_then(sel, "Conto gli elementi da eliminare…", lambda plan: self._confirm_delete(plan, what, site))
@@ -1225,7 +1227,7 @@ class MainWindow(QMainWindow):
             f" (di cui {conta(links, 'collegamento', 'collegamenti')}: si toglie solo il collegamento, non quello a cui "
             "punta)" if links else "")
         if tk_choice(self, "Eliminare dal server?", f"{what} da {site.title}: in tutto {detail}. Non si può annullare.",
-                     [("Annulla", "ghost"), ("Elimina " + conta(len(plan), "elemento", "elementi"), "accent")],
+                     [("Annulla", "ghost"), (f"Elimina {conta(len(plan), 'elemento', 'elementi')}", "accent")],
                      "warn") != 1:
             return
         self.status("Eliminazione in corso…", 0)
@@ -1235,7 +1237,7 @@ class MainWindow(QMainWindow):
         sel = self.remote_pane.selected_paths()
         if not sel:
             return
-        names = sel[0][1].name if len(sel) == 1 else f"{len(sel)} elementi"
+        names = sel[0][1].name if len(sel) == 1 else conta(len(sel), "elemento", "elementi")
         dlg = ChmodDialog(self, names, sel[0][1].perms, any(e.is_dir for _, e in sel))
         dlg.exec()
         if not dlg.choice or len(dlg.octal.text()) != 3:
@@ -1472,12 +1474,12 @@ class MainWindow(QMainWindow):
         if r is None:
             return
         aggiunti, aggiornati, tolti, avviso = r
-        self.settings.setValue("drive_ultima", time.strftime("%d/%m/%Y %H:%M"))
+        self.settings.setValue("drive_ultima", data_ora(time.time()))
         if aggiunti or aggiornati or tolti:
             parti = [p for n, p in ((aggiunti, conta(aggiunti, "sito nuovo", "siti nuovi")),
                                     (aggiornati, conta(aggiornati, "aggiornato", "aggiornati")),
                                     (tolti, conta(tolti, "eliminato", "eliminati"))) if n]
-            self.status("Account Google: " + ", ".join(parti))
+            self.status(f"Account Google: {', '.join(parti)}")
             self._refresh_recent()
         if avviso and not self._g_avvisato:
             self._g_avvisato = True
@@ -1715,7 +1717,7 @@ class MainWindow(QMainWindow):
                     txt.append(f"{conta(self.tm.pending_count(), 'trasferimento non è finito', 'trasferimenti non sono finiti')}")
                 if dirty:
                     txt.append(f"{conta(len(dirty), 'file modificato non è ancora', 'file modificati non sono ancora')} sul server")
-                if tk_choice(self, "Chiudere tk-ftp?", " e ".join(txt) + ".", [("Resta", "ghost"), ("Chiudi", "accent")],
+                if tk_choice(self, "Chiudere tk-ftp?", f"{txt[0]} e {txt[1]}." if len(txt) == 2 else txt[0] + ".", [("Resta", "ghost"), ("Chiudi", "accent")],
                              "warn") != 1:
                     e.ignore()
                     return

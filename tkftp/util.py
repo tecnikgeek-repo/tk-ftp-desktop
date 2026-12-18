@@ -8,7 +8,7 @@ from tkftp.tk_linux import appimage_path, system_env  # noqa: E402,F401
 # cartella dei dati e impostazioni stanno in dati.py: li legge anche lingua.py, che qui serve
 from tkftp.dati import (APP_ROOT, IS_LINUX, IS_MAC, IS_WIN, Settings, cartella_temp, data_dir,  # noqa: E402,F401
                         is_installed, mac_bundle_path)
-from tkftp.lingua import T, decimale  # noqa: E402
+from tkftp.lingua import LINGUA, T, decimale  # noqa: E402
 
 # dove stanno le password, per i testi dell'interfaccia
 VAULT_NAME = (T("Gestione credenziali di Windows") if IS_WIN else T("Portachiavi del Mac") if IS_MAC
@@ -159,8 +159,16 @@ def human_size(n):
 
 
 def conta(n, singolare, plurale):
-    """«1 elemento», «2 elementi», «0 elementi»."""
-    return f"{n} {singolare if n == 1 else plurale}"
+    """«1 elemento», «2 elementi», «0 elementi». In lingue.py la traduzione del singolare porta tutte le forme:
+    «uno|molti», in russo «uno|2-4|molti», in cinese una sola."""
+    if LINGUA == "it":
+        return f"{n} {singolare if n == 1 else plurale}"
+    forme = T(singolare).split("|")
+    if len(forme) == 3:
+        i = 0 if n % 10 == 1 and n % 100 != 11 else 1 if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14 else 2
+    else:
+        i = 0 if n == 1 or (n == 0 and LINGUA == "fr") else 1
+    return f"{n} {forme[min(i, len(forme) - 1)]}"
 
 
 def human_speed(bps):
