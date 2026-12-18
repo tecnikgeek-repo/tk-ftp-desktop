@@ -161,7 +161,7 @@ class ChmodDialog(TkDialog):
         grid.setVerticalSpacing(8)
         for c, t in enumerate((T("Lettura"), T("Scrittura"), T("Esecuzione"))):
             lab = QLabel(t.upper(), objectName="atitle")
-            grid.addWidget(lab, 0, c + 1)
+            grid.addWidget(lab, 0, c + 1, Qt.AlignmentFlag.AlignCenter)
         self.boxes = []
         for r, who in enumerate((T("Proprietario"), T("Gruppo"), T("Tutti gli altri"))):
             grid.addWidget(QLabel(who), r + 1, 0)
