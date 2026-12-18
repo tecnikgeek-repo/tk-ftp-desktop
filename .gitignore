@@ -9,3 +9,8 @@ assets/*.icns
 tests/schermate/
 tests/radice/
 tkftp/_oauth.py
+compilato/
+msix/
+msix-risorse/
+msix-priconfig.xml
+prove/

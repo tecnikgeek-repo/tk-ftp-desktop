@@ -16,8 +16,10 @@ from PySide6.QtWidgets import (
     QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
-from tkftp import (APP_TITLE, URL_SORGENTE, VERSION, editwatch, gdrive, filezilla, listing, logos, pro, remote, style, sync,
-                   transfers, updater)
+from tkftp import (APP_TITLE, URL_SORGENTE, VERSION, editwatch, gdrive, filezilla, lingua, listing, logos, pro, remote,
+                   style, sync, transfers, updater)
+from tkftp.lingua import LINGUA, T
+from tkftp.store import da_store
 from tkftp.util import conta
 from tkftp.tk_licenza_qt import benvenuto, dentro_lo_schermo, testata_compatta
 from tkftp.dialogs import (
@@ -34,17 +36,19 @@ from tkftp.style import (
     text_btn, tk_choice, tk_info, tk_input, tk_warn, tool_btn,
 )
 from tkftp.util import (
-    APP_ROOT, IS_LINUX, IS_WIN, VAULT_NAME, Settings, clean_edit_dir, data_dir, ensure_folder_shortcut, human_size, human_speed,
+    APP_ROOT, IS_LINUX, IS_WIN, VAULT_NAME, Settings, cartella_temp, clean_edit_dir, data_dir, ensure_folder_shortcut, human_size, human_speed,
     is_dangerous, is_installed, is_text_file, log_dir, open_in_editor, open_path, reveal, update_uninstall_entry,
 )
 
 # frasi in più nella finestra di benvenuto: cosa va in rete e cosa resta sul computer
 RIGHE_BENVENUTO = (
-    "tk-ftp si collega solo ai server che scegli tu. In più va in rete per cercare gli aggiornamenti "
-    "(su pietrodefilippis.it) e, se l'opzione è accesa nelle Impostazioni, per prendere il logo dei tuoi siti dal "
-    "loro sito web.",
-    "Le password dei siti stanno in " + VAULT_NAME +
-    ", mai in chiaro su disco.",
+    # nello Store gli aggiornamenti li fa lo Store: tk-ftp non li cerca
+    T("tk-ftp si collega solo ai server che scegli tu. In più, se l'opzione è accesa nelle Impostazioni, va in rete "
+      "per prendere il logo dei tuoi siti dal loro sito web.") if da_store() else
+    T("tk-ftp si collega solo ai server che scegli tu. In più va in rete per cercare gli aggiornamenti "
+      "(su pietrodefilippis.it) e, se l'opzione è accesa nelle Impostazioni, per prendere il logo dei tuoi siti dal "
+      "loro sito web."),
+    T("Le password dei siti stanno in {0}, mai in chiaro su disco.", VAULT_NAME),
 )
 
 LOG_COLORS = {"status": "#cbd5e1", "cmd": "#f2b453", "resp": "#86efac", "error": "#fca5a5"}
@@ -127,7 +131,8 @@ class MainWindow(QMainWindow):
         self.rete = True
         QTimer.singleShot(300, self._first_run)
         QTimer.singleShot(1000, self._request_all_logos)
-        QTimer.singleShot(2000, lambda: self.check_updates(False))
+        if not da_store():  # nello Store gli aggiornamenti li fa lo Store
+            QTimer.singleShot(2000, lambda: self.check_updates(False))
         QTimer.singleShot(2500, self.sincronizza_google)
         if lic is not None and "--selftest" not in sys.argv:
             lic.avvia()  # segnale giornaliero, solo col consenso dato nel benvenuto o nelle Impostazioni
@@ -210,8 +215,19 @@ class MainWindow(QMainWindow):
         m.addAction(QAction(ic("share", NAVY, 16), "Siti condivisi col telefono…", self, triggered=self.open_settings))
         self.fz_btn.setMenu(m)
         hl.addWidget(self.fz_btn)
+        lingua_btn = tool_btn("globe", "Lingua", None, "#ffffff", "ghost")
+        ml = QMenu(self)
+        attuale = lingua.scelta(self.settings)
+        for codice, nome in (("auto", T("Automatica")),) + lingua.LINGUE:
+            a = ml.addAction(nome, lambda c=codice: self._set_language(c))
+            a.setCheckable(True)
+            a.setChecked(codice == attuale)
+        lingua_btn.setMenu(ml)
+        lingua_btn.setStyleSheet("QPushButton::menu-indicator { image: none; width: 0px; }")
+        hl.addWidget(lingua_btn)
         hl.addWidget(tool_btn("gear", "Impostazioni", self.open_settings, "#ffffff", "ghost"))
-        hl.addWidget(tool_btn("info", "Informazioni e aggiornamenti", self.act_about, "#ffffff", "ghost"))
+        hl.addWidget(tool_btn("info", "Informazioni" if da_store() else "Informazioni e aggiornamenti", self.act_about,
+                              "#ffffff", "ghost"))
         for b in header.findChildren(QPushButton):
             if b.objectName() == "ghost" and not b.text():
                 b.setFixedSize(38, 38)
@@ -683,13 +699,12 @@ class MainWindow(QMainWindow):
         """Trascinamento dal pannello del server verso Esplora file/Finder: al rilascio scarica i file (e le cartelle)
         in una cartella temporanea passando dalla coda, tiene viva l'interfaccia e restituisce i percorsi che chi
         riceve copierà dove sono stati lasciati."""
-        import tempfile
         import uuid
         from PySide6.QtCore import QEventLoop
         if not self.connected or not payload:
             return []
         tag = uuid.uuid4().hex[:10]
-        base = os.path.join(tempfile.gettempdir(), "tk-ftp-trascina", tag)
+        base = os.path.join(cartella_temp(), "tk-ftp-trascina", tag)
         os.makedirs(base, exist_ok=True)
         site, pw, pp = self._creds()
         items, out = [], []
@@ -1536,6 +1551,14 @@ class MainWindow(QMainWindow):
             self._write_shared()
             self.status(f"Siti condivisi in {self.sync.path()}")
 
+    def _set_language(self, codice):
+        if codice == lingua.scelta(self.settings):
+            return
+        lingua.scegli(codice, self.settings)
+        # il messaggio nella lingua appena scelta, così lo capisce chi l'ha scelta
+        tk_info(self, APP_TITLE, lingua.in_lingua("La lingua cambia alla prossima apertura di tk-ftp.",
+                                                  lingua.effettiva(codice)))
+
     # ================================================================== aggiornamenti e Informazioni
     def act_about(self):
         """Informazioni: finestra comune a tutti i software TK (libreria), colore di tk-ftp."""
@@ -1552,8 +1575,8 @@ class MainWindow(QMainWindow):
                    "l'account Google, i siti vanno anche nello spazio riservato a tk-ftp del tuo Google Drive, "
                    "con le password cifrate.")],
             url_sorgente=URL_SORGENTE, cartella_licenze=licenses_dir(),
-            su_aggiornamenti=lambda: self.check_updates(True),
-            su_icona_desktop=self._icona_desktop if IS_WIN else None, altrove=("C'è anche per Android e iPhone", "https://pietrodefilippis.it/app/"), parent=self)
+            su_aggiornamenti=None if da_store() else lambda: self.check_updates(True),
+            su_icona_desktop=self._icona_desktop if IS_WIN and not da_store() else None, altrove=("C'è anche per Android e iPhone", "https://pietrodefilippis.it/app/"), parent=self)
 
     def _icona_desktop(self):
         from tkftp.util import create_desktop_shortcut
@@ -1565,6 +1588,8 @@ class MainWindow(QMainWindow):
         tk_info(self, APP_TITLE, f"Icona creata sul Desktop:\n{path}")
 
     def ensure_shortcut(self):
+        if da_store():  # icona nel menu Start e disinstallazione le gestisce Windows col pacchetto
+            return
         if IS_LINUX and is_installed():
             # voce nel menu delle applicazioni con l'icona (si corregge da sola se il file AppImage è stato spostato)
             from tkftp.util import install_linux_menu
@@ -1585,6 +1610,8 @@ class MainWindow(QMainWindow):
         threading.Thread(target=work, daemon=True).start()
 
     def check_updates(self, manual):
+        if da_store():
+            return
         if not manual and time.time() - float(self.settings.value("last_check", 0)) < updater.CHECK_INTERVAL:
             cached = self.settings.value("available", "")
             if cached and updater.is_newer(cached):
@@ -1701,8 +1728,7 @@ class MainWindow(QMainWindow):
             self.session.close()
         self.tm.shutdown()
         import shutil
-        import tempfile
-        shutil.rmtree(os.path.join(tempfile.gettempdir(), "tk-ftp-trascina"), ignore_errors=True)
+        shutil.rmtree(os.path.join(cartella_temp(), "tk-ftp-trascina"), ignore_errors=True)
         for w in list(self.edits.files.values()):
             if not w.dirty:
                 try:
@@ -1855,12 +1881,16 @@ def main():
         from tkftp.tk_linux_qt import instrada_link
         instrada_link(app)  # link (Informazioni, caffè, licenze) con l'ambiente del sistema, non con quello del pacchetto
     app.setStyle("Fusion")
+    # dialoghi standard di Qt (pulsanti OK/Annulla, finestre dei file…) nella lingua del programma: l'inglese è già il loro
     import PySide6
-    from PySide6.QtCore import QLibraryInfo, QTranslator
+    from PySide6.QtCore import QLibraryInfo, QLocale, QTranslator
+    qt = "qtbase_" + {"zh": "zh_CN"}.get(LINGUA, LINGUA)
+    QLocale.setDefault(QLocale(qt[7:]))
     tr = QTranslator(app)
     for folder in (os.path.join(os.path.dirname(PySide6.__file__), "translations"),
-                   QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)):
-        if tr.load("qtbase_it", folder):
+                   QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath),
+                   os.path.join(APP_ROOT, "assets")):  # programma compilato per lo Store
+        if LINGUA != "en" and tr.load(qt, folder):
             app.installTranslator(tr)
             break
     if IS_WIN:
@@ -1868,12 +1898,16 @@ def main():
     settings = Settings()
     from tkftp.tk_licenza_qt import stile_caselle_globale
     app.setStyleSheet(stylesheet(check_png(os.path.join(data_dir(), "spunta.png"))) + stile_caselle_globale("QFrame#tkcard QCheckBox"))
-    if IS_WIN:
+    if IS_WIN and not da_store():  # nel pacchetto dello Store l'identità la dà Windows
         try:
             import ctypes
             ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("TecnikGeek.tk-ftp")
         except Exception:
             pass
+    if "--prova-store" in argv:
+        from tkftp.prova_store import run as prova_store
+        i = argv.index("--prova-store")
+        prova_store(argv[i + 1], argv[i + 2])
     win = MainWindow(settings)
     if "--selftest" in argv:
         out = argv[argv.index("--selftest") + 1]

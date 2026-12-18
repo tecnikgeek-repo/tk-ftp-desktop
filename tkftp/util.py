@@ -1,78 +1,18 @@
 """Percorsi, impostazioni e piccole utilità di sistema (Windows, Mac e Linux)."""
-import json
 import os
 import subprocess
 import sys
-import threading
-
-APP_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-IS_MAC = sys.platform == "darwin"
-IS_WIN = sys.platform == "win32"
-IS_LINUX = sys.platform.startswith("linux")
 
 from tkftp import tk_linux  # noqa: E402  (libreria comune dei software TK)
 from tkftp.tk_linux import appimage_path, system_env  # noqa: E402,F401
+# cartella dei dati e impostazioni stanno in dati.py: li legge anche lingua.py, che qui serve
+from tkftp.dati import (APP_ROOT, IS_LINUX, IS_MAC, IS_WIN, Settings, cartella_temp, data_dir,  # noqa: E402,F401
+                        is_installed, mac_bundle_path)
+from tkftp.lingua import T, decimale  # noqa: E402
 
 # dove stanno le password, per i testi dell'interfaccia
-VAULT_NAME = ("Gestione credenziali di Windows" if IS_WIN else "Portachiavi del Mac" if IS_MAC
+VAULT_NAME = (T("Gestione credenziali di Windows") if IS_WIN else T("Portachiavi del Mac") if IS_MAC
               else tk_linux.NOME_PORTACHIAVI)
-
-
-def mac_bundle_path():
-    """Percorso di «tk-ftp.app» se il programma gira dal bundle macOS."""
-    exe = os.path.abspath(sys.executable)
-    marker = ".app/Contents/MacOS/"
-    i = exe.find(marker)
-    return exe[:i + 4] if i >= 0 else None
-
-
-def is_installed():
-    """True se gira dal pacchetto (Windows: cartella «app» col Python incluso; Mac: bundle .app; Linux: AppImage)."""
-    if IS_MAC:
-        return bool(getattr(sys, "frozen", False) and mac_bundle_path())
-    if IS_LINUX:
-        return bool(appimage_path())
-    bundled = os.path.join(APP_ROOT, "python")
-    return (os.path.isfile(os.path.join(bundled, "pythonw.exe"))
-            and os.path.normcase(os.path.abspath(sys.base_prefix)) == os.path.normcase(bundled))
-
-
-def _writable_dir(path):
-    try:
-        os.makedirs(path, exist_ok=True)
-        probe = os.path.join(path, ".prova")
-        open(probe, "w").close()
-        os.remove(probe)
-        return True
-    except OSError:
-        return False
-
-
-_DATA = None
-
-
-def data_dir():
-    """Dati del programma (siti, impostazioni, chiavi dei server). Windows: «Dati» accanto ad «app»;
-    Mac: Libreria/Application Support/tk-ftp; Linux: ~/.local/share/tk-ftp. Gli aggiornamenti non la toccano.
-    Le password NON stanno qui: vanno in Gestione credenziali di Windows / Portachiavi del Mac / portachiavi di Linux."""
-    global _DATA
-    if _DATA:
-        return _DATA
-    override = os.environ.get("TKFTP_DATI")
-    if override:
-        path = override
-    elif IS_MAC:
-        path = os.path.join(os.path.expanduser("~"), "Library", "Application Support", "tk-ftp")
-    elif IS_LINUX:
-        path = tk_linux.cartella_dati("tk-ftp")
-    else:
-        base = os.path.dirname(APP_ROOT) if is_installed() else APP_ROOT
-        path = os.path.join(base, "Dati")
-    if not _writable_dir(path):
-        path = os.path.join(os.path.expanduser("~"), "Documents", "tk-ftp")
-        os.makedirs(path, exist_ok=True)
-    _DATA = path
-    return path
 
 
 def log_dir():
@@ -93,8 +33,7 @@ def licenses_dir():
 
 def temp_edit_dir():
     """Cartella dei file aperti con «Modifica al volo»."""
-    import tempfile
-    path = os.path.join(tempfile.gettempdir(), "tk-ftp-modifica")
+    path = os.path.join(cartella_temp(), "tk-ftp-modifica")
     os.makedirs(path, exist_ok=True)
     return path
 
@@ -106,8 +45,7 @@ def clean_edit_dir(days=EDIT_KEEP_DAYS, root=None):
     """All'avvio: toglie le copie della modifica al volo non più seguite (non toccate da qualche giorno: quelle
     recenti possono essere di un altro tk-ftp aperto o modifiche rimaste dopo una chiusura improvvisa)."""
     import time
-    import tempfile
-    root = root or os.path.join(tempfile.gettempdir(), "tk-ftp-modifica")
+    root = root or os.path.join(cartella_temp(), "tk-ftp-modifica")
     if not os.path.isdir(root):
         return 0
     limit = time.time() - days * 86400
@@ -216,7 +154,7 @@ def human_size(n):
     n = float(n or 0)
     for unit in ("B", "KB", "MB", "GB", "TB"):
         if n < 1024 or unit == "TB":
-            return f"{n:.0f} {unit}" if unit == "B" else f"{n:.1f} {unit}".replace(".", ",")
+            return f"{n:.0f} {unit}" if unit == "B" else decimale(f"{n:.1f}") + f" {unit}"
         n /= 1024
 
 
@@ -227,33 +165,6 @@ def conta(n, singolare, plurale):
 
 def human_speed(bps):
     return human_size(bps) + "/s" if bps > 0 else ""
-
-
-class Settings:
-    """Impostazioni in un file JSON nella cartella dei dati (scrittura atomica, sicura tra thread)."""
-
-    def __init__(self, path=None):
-        self.path = path or os.path.join(data_dir(), "impostazioni.json")
-        self._lock = threading.Lock()
-        try:
-            with open(self.path, "r", encoding="utf-8") as fh:
-                self.data = json.load(fh)
-        except Exception:
-            self.data = {}
-
-    def value(self, key, default=None):
-        return self.data.get(key, default)
-
-    def setValue(self, key, value):
-        with self._lock:
-            self.data[key] = value
-            try:
-                tmp = self.path + ".tmp"
-                with open(tmp, "w", encoding="utf-8") as fh:
-                    json.dump(self.data, fh, ensure_ascii=False, indent=1)
-                os.replace(tmp, self.path)
-            except OSError:
-                pass
 
 
 def _make_shortcut(folder_expr):
