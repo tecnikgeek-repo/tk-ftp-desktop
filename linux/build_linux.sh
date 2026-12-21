@@ -59,7 +59,7 @@ OUT="$(bash linux/crea_deb.sh dist/tk-ftp tk-ftp "$VERSION" build/deb/tk-ftp.des
 
 # le prove partono dal programma installato col .deb (serve sudo senza password: runner di GitHub o Ubuntu di casa)
 echo "== installazione del .deb"
-sudo -n apt-get install -y -q --allow-downgrades "$OUT" > build/installa-deb.log 2>&1 || {
+sudo -n apt-get install -y -q --allow-downgrades -o DPkg::Lock::Timeout=120 "$OUT" > build/installa-deb.log 2>&1 || {
     tail -n 20 build/installa-deb.log; echo "INSTALLAZIONE DEL DEB FALLITA"; exit 1; }
 PROG=/usr/bin/tk-ftp
 
@@ -100,13 +100,13 @@ if [ "${SKIP_UPDATE_TEST:-0}" != "1" ]; then
     INSTALLATA=""
     for _ in $(seq 1 180); do
         INSTALLATA="$(dpkg-query -W -f='${Version}' tk-ftp 2>/dev/null || true)"
-        [ "$INSTALLATA" = "99.0.0" ] && break
+        [ "$INSTALLATA" = "99.0.0" ] && grep -q "^fine" "$TKFTP_DATI/aggiornamento.log" 2>/dev/null && break
         sleep 1
     done
     cat "$TKFTP_DATI/update-test.log" "$TKFTP_DATI/aggiornamento.log" 2>/dev/null || true
     unset TKFTP_DATI
     [ "$INSTALLATA" = "99.0.0" ] || { echo "TEST AGGIORNAMENTO FALLITO (installata: $INSTALLATA)"; exit 1; }
-    sudo -n apt-get install -y -q --allow-downgrades "$OUT" > /dev/null 2>&1
+    sudo -n apt-get install -y -q --allow-downgrades -o DPkg::Lock::Timeout=120 "$OUT" > /dev/null 2>&1
     rm -rf "$WORK"
     echo "   aggiornamento OK (.deb 99.0.0 installato dal programma, firma sbagliata rifiutata)"
 fi

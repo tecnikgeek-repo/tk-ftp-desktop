@@ -58,7 +58,8 @@ F="\$(readlink -f "\${1:-}")"
 [ -f "\$F" ] || { echo "file dell'aggiornamento mancante"; exit 2; }
 [ "\$(dpkg-deb -f "\$F" Package 2>/dev/null)" = "$PKG" ] || { echo "il file non è un aggiornamento di $PKG"; exit 3; }
 export DEBIAN_FRONTEND=noninteractive
-apt-get install -y -q --allow-downgrades "\$F" || dpkg -i "\$F"
+# se Ubuntu sta già installando qualcosa (aggiornamenti automatici) aspetta fino a 5 minuti che finisca
+apt-get install -y -q --allow-downgrades -o DPkg::Lock::Timeout=300 "\$F"
 EOF
 
 cp "$DESKTOP" "$RADICE/usr/share/applications/$DESKTOP_ID.desktop"
