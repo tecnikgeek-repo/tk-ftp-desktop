@@ -100,7 +100,7 @@ pubblicati dall'autore.
 - **Windows 10 / 11** — scarica lo ZIP, estrailo e fai doppio clic su **«Installa tk-ftp.cmd»**: si installa per te soltanto e si aggiunge al menu Start. Niente setup.exe: così il *Controllo intelligente delle app* di Windows 11 non ha nulla da bloccare.
 - **macOS** (Intel o Apple Silicon) — apri il `.dmg` e trascina l'app in *Applicazioni*. Al primo avvio: clic destro sull'app → *Apri*.
 - **Portatile** — la versione ZIP gira anche da una chiavetta USB.
-- **Linux** (Ubuntu 22.04 o più recente, 64 bit) — scarica il file `.AppImage`, rendilo avviabile (*Proprietà → Esegui come programma*) e aprilo: si aggiunge da solo al menu delle applicazioni.
+- **Linux** (Ubuntu 22.04 o più recente, Debian 12 o più recente, 64 bit) — scarica il file `.deb` e aprilo con un doppio clic: si apre App Center, premi «Installa» (da Terminale: `sudo apt install ./nome-del-file.deb`). Il programma si aggiorna da solo e chiede la password del computer per installare la versione nuova.
 
 Gli aggiornamenti arrivano da soli: quando esce una versione nuova il programma te lo propone.
 

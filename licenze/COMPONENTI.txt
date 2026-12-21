@@ -36,6 +36,6 @@ Librerie X11 di Qt  Ubuntu 22.04   MIT/X11 (solo Linux)            https://xcb.f
 
 Qt e PySide6 (LGPL): nel pacchetto per Windows le librerie Qt sono file separati (cartella
 app\python\Lib\site-packages\PySide6) e si possono sostituire con una versione compatibile ricompilata.
-Sul Mac sono nel bundle (tk-ftp.app/Contents/Frameworks); su Linux dentro il file AppImage
-(si estrae con «tk-ftp-….AppImage --appimage-extract», cartella usr/lib/tk-ftp/_internal). Per avere i sorgenti di tutti i componenti
+Sul Mac sono nel bundle (tk-ftp.app/Contents/Frameworks); su Linux nella cartella
+/usr/lib/tk-ftp/_internal del programma installato. Per avere i sorgenti di tutti i componenti
 basta seguire i link qui sopra; per qualsiasi richiesta: https://pietrodefilippis.it/contatti
