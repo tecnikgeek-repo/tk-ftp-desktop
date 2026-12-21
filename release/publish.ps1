@@ -95,12 +95,13 @@ if (-not $SoloWindows) {
         $assets += @{ key = "mac-$arch"; file = (Resolve-Path $dmg).Path }
     }
     if (-not $SenzaGitHub) {
-    gh release download "v$version" --repo $repo --dir $macDir --pattern '*.AppImage' --clobber
-    if ($LASTEXITCODE -ne 0) { throw "Download dell'AppImage dalla release v$version fallito" }
+    gh release download "v$version" --repo $repo --dir $macDir --pattern '*.deb' --clobber
+    if ($LASTEXITCODE -ne 0) { throw "Download del .deb dalla release v$version fallito" }
     }
-    $appImage = Join-Path $macDir "tk-ftp-$version-linux-x86_64.AppImage"
-    if (-not (Test-Path $appImage)) { throw "Manca l'AppImage Linux" }
-    $assets += @{ key = 'linux-x86_64'; file = (Resolve-Path $appImage).Path }
+    # Linux = pacchetto .deb (Ubuntu e Debian), voce «linux-deb-x86_64»; l'AppImage non si fa più (dalla 1.3.2)
+    $deb = Join-Path $macDir "tk-ftp-$version-amd64.deb"
+    if (-not (Test-Path $deb)) { throw "Manca il .deb Linux" }
+    $assets += @{ key = 'linux-deb-x86_64'; file = (Resolve-Path $deb).Path }
 }
 
 # --- manifest
@@ -147,7 +148,7 @@ foreach ($a in $assets) {
 }
 Write-Host "   manifest e file online verificati"
 
-# --- cartella Dropbox: Windows (ZIP di installazione), Mac (dmg) e Linux (AppImage), solo l'ultima versione; progetto = copia del repo
+# --- cartella Dropbox: Windows (ZIP di installazione), Mac (dmg) e Linux (.deb), solo l'ultima versione; progetto = copia del repo
 New-Item -ItemType Directory -Force "$dropbox\Windows", "$dropbox\Mac", "$dropbox\Linux" | Out-Null
 $clean = if ($SoloWindows) { @("$dropbox\Windows") } else { @("$dropbox\Windows", "$dropbox\Mac", "$dropbox\Linux") }
 Get-ChildItem $clean -File | Where-Object { $_.Name -notlike "*$version*" } | Remove-Item -Force

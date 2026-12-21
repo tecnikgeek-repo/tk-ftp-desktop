@@ -1,7 +1,7 @@
 name: Build Linux
 
 # Solo su richiesta (gh workflow run), come il Mac: si costruisce quando si pubblica una versione.
-# Runner ubuntu-22.04: l'AppImage chiede la glibc della macchina di build, così gira da Ubuntu 22.04 in su.
+# Runner ubuntu-22.04: il programma chiede la glibc della macchina di build, così il .deb va da Ubuntu 22.04 e Debian 12 in su.
 on:
   workflow_dispatch:
 
@@ -27,13 +27,11 @@ jobs:
           TK_FTP_OAUTH: ${{ secrets.TK_FTP_OAUTH }}
         run: python3 -c "import json,os; j=json.loads(os.environ['TK_FTP_OAUTH']); open('tkftp/_oauth.py','w').write('CLIENT_ID = %r' % j['client_id'] + chr(10) + 'CLIENT_SECRET = %r' % j['client_secret'] + chr(10))"
       - name: Build
-        env:
-          APPIMAGE_EXTRACT_AND_RUN: '1'
         run: |
           dbus-run-session -- bash -c 'printf "prova-ci" | gnome-keyring-daemon --unlock --components=secrets >/dev/null && bash linux/build_linux.sh'
-      # l'AppImage va nella release del repo (lo spazio degli artifact di Actions è condiviso e si riempie);
+      # il .deb va nella release del repo (lo spazio degli artifact di Actions è condiviso e si riempie);
       # la release si crea solo da main: le prove sui rami non devono comparire pubbliche
-      - name: Carica l'AppImage nella release
+      - name: Carica il .deb nella release
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -42,7 +40,7 @@ jobs:
           TAG="v$V"
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "tk-ftp $V" --notes "Build automatica" --target "$GITHUB_SHA" || true
           for i in 1 2 3 4 5; do
-            gh release upload "$TAG" dist/*.AppImage dist/selftest-linux-*.png dist/test-core-linux-*.txt --clobber && break
+            gh release upload "$TAG" dist/*.deb dist/selftest-linux-*.png dist/test-core-linux-*.txt --clobber && break
             sleep 8
           done
           gh release view "$TAG" --json assets --jq '.assets[].name'
@@ -54,6 +52,6 @@ jobs:
           path: |
             dist/selftest-*.png
             dist/*.txt
-            build/appimagetool.log
+            build/installa-deb.log
           retention-days: 3
           if-no-files-found: ignore
