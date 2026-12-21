@@ -32,6 +32,7 @@ tail -n 4 "dist/test-core-$ARCH.txt"
 echo "== icona"
 QT_QPA_PLATFORM=offscreen python tools_make_icon.py
 QT_QPA_PLATFORM=offscreen python tools_make_icon.py --iconset
+QT_QPA_PLATFORM=offscreen python mac/margine_icona.py assets/tk-ftp.iconset
 iconutil -c icns assets/tk-ftp.iconset -o assets/tk-ftp.icns
 
 echo "== app"
