@@ -127,7 +127,10 @@ class MainWindow(QMainWindow):
         self.rete = True
         QTimer.singleShot(300, self._first_run)
         QTimer.singleShot(1000, self._request_all_logos)
-        QTimer.singleShot(2000, lambda: self.check_updates(False))
+        # tk-ftp è nel Microsoft Store: la copia scaricata dal sito propone di passarci (poi si toglie da sola);
+        # senza passaggio da proporre, controllo degli aggiornamenti come sempre
+        if not self.passa_allo_store():
+            QTimer.singleShot(2000, lambda: self.check_updates(False))
         QTimer.singleShot(2500, self.sincronizza_google)
         if lic is not None and "--selftest" not in sys.argv:
             lic.avvia()  # segnale giornaliero, solo col consenso dato nel benvenuto o nelle Impostazioni
@@ -1678,20 +1681,46 @@ class MainWindow(QMainWindow):
             QTimer.singleShot(300, QApplication.instance().quit)
         threading.Thread(target=work, daemon=True).start()
 
+    # ================================================================== passaggio al Microsoft Store
+    def passa_allo_store(self):
+        """Solo la copia per Windows scaricata dal sito (installata o portatile): propone la versione dello Store.
+        Mai nella versione di sviluppo, mai su Mac e Linux, mai nel selftest della build."""
+        if not IS_WIN or not is_installed() or "--selftest" in sys.argv:
+            return False
+        from tkftp import tk_passa_store
+        from tkftp.disinstalla import installata, togli_in_silenzio
+        if not tk_passa_store.da_proporre(self.settings):
+            return False
+        tk_passa_store.proponi(self, self.settings, nome="tk-ftp", id_store="9P7K101P31M2", app_id="TkFtp",
+                               colore=style.ACCENT, disinstalla=togli_in_silenzio, portatile=not installata(),
+                               prima_di_uscire=self._prima_dello_store)
+        return True
+
+    def _prima_dello_store(self):
+        """Prima di chiudere per passare allo Store: chiede se ci sono trasferimenti o modifiche non finiti."""
+        if not self._conferma_chiusura():
+            return False
+        self.closing_for_update = True  # la chiusura che segue non lo richiede una seconda volta
+        return True
+
     # ================================================================== chiusura
+    def _conferma_chiusura(self):
+        """True se si può chiudere: niente in sospeso, oppure l'utente ha scelto «Chiudi»."""
+        dirty = [w for w in self.edits.files.values() if w.dirty or w.busy]
+        if not (self.tm.pending_count() or dirty):
+            return True
+        txt = []
+        if self.tm.pending_count():
+            txt.append(f"{conta(self.tm.pending_count(), 'trasferimento non è finito', 'trasferimenti non sono finiti')}")
+        if dirty:
+            txt.append(f"{conta(len(dirty), 'file modificato non è ancora', 'file modificati non sono ancora')} sul server")
+        return tk_choice(self, "Chiudere tk-ftp?", " e ".join(txt) + ".", [("Resta", "ghost"), ("Chiudi", "accent")],
+                         "warn") == 1
+
     def closeEvent(self, e):
-        if not self.closing_for_update:
-            dirty = [w for w in self.edits.files.values() if w.dirty or w.busy]
-            if self.tm.pending_count() or dirty:
-                txt = []
-                if self.tm.pending_count():
-                    txt.append(f"{conta(self.tm.pending_count(), 'trasferimento non è finito', 'trasferimenti non sono finiti')}")
-                if dirty:
-                    txt.append(f"{conta(len(dirty), 'file modificato non è ancora', 'file modificati non sono ancora')} sul server")
-                if tk_choice(self, "Chiudere tk-ftp?", " e ".join(txt) + ".", [("Resta", "ghost"), ("Chiudi", "accent")],
-                             "warn") != 1:
-                    e.ignore()
-                    return
+        if not self.closing_for_update and not self._conferma_chiusura():
+            e.ignore()
+            return
         self.settings.setValue("geometry", bytes(self.saveGeometry().toBase64()).decode())
         self.settings.setValue("hsplit", bytes(self.hsplit.saveState().toBase64()).decode())
         self.settings.setValue("vsplit", bytes(self.vsplit.saveState().toBase64()).decode())
