@@ -100,7 +100,7 @@ jobs:
           if (-not (Test-Path $a.file_modifica)) { $no += "file della modifica al volo non visibile da fuori: $($a.file_modifica)" }
           Add-AppxPackage $m[1].FullName
           $b = Prova dopo
-          $sempre = 'da_store','siti_della_versione_sito','password_della_versione_sito','lingua_della_versione_sito','filezilla_trovato','filezilla_letto','portachiavi','modifica_al_volo','ritorno_google','client_google','internet_tls','ftp','sftp','chiave_server_ricordata'
+          $sempre = 'da_store','siti_della_versione_sito','password_della_versione_sito','lingua_della_versione_sito','filezilla_trovato','filezilla_letto','portachiavi','modifica_al_volo','ritorno_google','client_google','internet_tls','ftp','sftp','chiave_server_ricordata','icona_store'
           foreach ($k in $sempre + 'scrive_dati') { if ($a.$k -ne $true) { $no += "prima: $k" } }
           foreach ($k in $sempre + 'dati_conservati') { if ($b.$k -ne $true) { $no += "dopo: $k" } }
           foreach ($x in $a,$b) { if ("$($x.runtime)" -notmatch '^OK') { $no += "$($x.fase): runtime" } }

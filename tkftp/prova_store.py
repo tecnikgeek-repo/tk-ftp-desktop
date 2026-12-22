@@ -112,6 +112,18 @@ def run(fase, cartella):
     prova("sftp", lambda: server("sftp", 2124))
     prova("chiave_server_ricordata", lambda: trust.known_hostkey("127.0.0.1", 2124) is not None)
 
+    def icona_store():
+        """L'icona sul desktop: l'identità dell'app c'è e il collegamento di prova si crea (e si toglie)."""
+        from tkftp import tk_icona_store
+        if not tk_icona_store.id_app():
+            return False
+        f = tk_icona_store.crea("tk-ftp-prova", "prova")
+        ok = os.path.isfile(f)
+        if ok:
+            os.remove(f)
+        return ok
+    prova("icona_store", icona_store)
+
     s = Settings()
     segno = os.path.join(data_dir(), "prova-store.txt")
     if fase == "prima":

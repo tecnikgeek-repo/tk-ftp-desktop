@@ -20,6 +20,7 @@ from tkftp import (APP_TITLE, URL_SORGENTE, VERSION, editwatch, gdrive, filezill
                    style, sync, transfers, updater)
 from tkftp.lingua import LINGUA, T, data_ora
 from tkftp.store import da_store
+from tkftp import tk_icona_store
 from tkftp.util import conta
 from tkftp.tk_licenza_qt import benvenuto, dentro_lo_schermo, testata_compatta
 from tkftp.dialogs import (
@@ -55,6 +56,9 @@ LOG_COLORS = {"status": "#cbd5e1", "cmd": "#f2b453", "resp": "#86efac", "error":
 LOG_LABEL = {"status": T("Stato"), "cmd": T("Comando"), "resp": T("Risposta"), "error": T("Errore")}
 QUICK_PROTOCOLS = [("ftp", "FTP"), ("ftps", "FTPS"), ("ftps-implicit", T("FTPS impl.")), ("sftp", "SFTP"),
                    ("ftp-plain", T("FTP chiaro"))]
+
+
+ICONA_DESCRIZIONE = "tk-ftp - client FTP, FTPS e SFTP"
 
 
 class MainWindow(QMainWindow):
@@ -137,6 +141,8 @@ class MainWindow(QMainWindow):
         if lic is not None and "--selftest" not in sys.argv:
             lic.avvia()  # segnale giornaliero, solo col consenso dato nel benvenuto o nelle Impostazioni
         pro.invito(self)
+        if da_store() and "--selftest" not in sys.argv:  # nello Store l'icona sul desktop la crea il programma, una volta
+            QTimer.singleShot(3000, lambda: tk_icona_store.primo_avvio("tk-ftp", ICONA_DESCRIZIONE))
 
     # ================================================================== interfaccia
     def _build(self):
@@ -1575,9 +1581,17 @@ class MainWindow(QMainWindow):
                                                 "cifrate.", dove))],
             url_sorgente=URL_SORGENTE, cartella_licenze=licenses_dir(),
             su_aggiornamenti=None if da_store() else lambda: self.check_updates(True),
-            su_icona_desktop=self._icona_desktop if IS_WIN and not da_store() else None, altrove=(T("C'è anche per Android e iPhone"), "https://pietrodefilippis.it/app/"), parent=self)
+            su_icona_desktop=self._icona_desktop if IS_WIN else None, altrove=(T("C'è anche per Android e iPhone"), "https://pietrodefilippis.it/app/"), parent=self)
 
     def _icona_desktop(self):
+        if da_store():
+            try:
+                tk_icona_store.crea("tk-ftp", ICONA_DESCRIZIONE)
+            except OSError:
+                tk_warn(self, APP_TITLE, T("Non riesco a creare l'icona sul Desktop: riprova, oppure apri il programma dal menu Start."))
+                return
+            tk_info(self, APP_TITLE, T("Icona creata sul Desktop."))
+            return
         from tkftp.util import create_desktop_shortcut
         try:
             path = create_desktop_shortcut()
