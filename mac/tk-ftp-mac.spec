@@ -61,6 +61,7 @@ app = BUNDLE(
         "CFBundleShortVersionString": VERSION,
         "CFBundleVersion": VERSION,
         "NSHighResolutionCapable": True,
+        "LSMinimumSystemVersion": "12.0",  # controllato da mac/controlla_macos_minimo.py
         "NSRequiresAquaSystemAppearance": True,
         "NSHumanReadableCopyright": "TecnikGeek - pietrodefilippis.it",
         "LSApplicationCategoryType": "public.app-category.developer-tools",

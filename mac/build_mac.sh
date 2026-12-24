@@ -16,7 +16,7 @@ $PY -m venv .venv-mac
 # shellcheck disable=SC1091
 source .venv-mac/bin/activate
 python -m pip install --quiet --upgrade pip
-python -m pip install --quiet "pyside6-essentials==6.11.*" paramiko certifi pyinstaller pyftpdlib pyopenssl
+python -m pip install --quiet "pyside6-essentials==6.9.3" paramiko certifi pyinstaller pyftpdlib pyopenssl
 # Mac Intel: dalla 49 cryptography non ha più il pacchetto pronto (si compila contro l'OpenSSL di Homebrew e nel .app
 # finisce la libssl di Python, più vecchia: «Symbol not found: _SSL_get0_group_name»). La 48 universal2 ha OpenSSL dentro.
 if [ "$(uname -m)" = "x86_64" ]; then
@@ -43,6 +43,8 @@ for lang in Base en it; do
     mkdir -p "$APP/Contents/Resources/$lang.lproj"
     printf 'CFBundleName = "tk-ftp";\nCFBundleDisplayName = "tk-ftp";\n' >"$APP/Contents/Resources/$lang.lproj/InfoPlist.strings"
 done
+# Qt 6.9 e non più nuovo: è l'ultimo che va su macOS 12 (dal 6.10 serve macOS 13)
+python mac/controlla_macos_minimo.py "$APP"
 codesign --force --deep --sign - "$APP"
 
 echo "== selftest"
