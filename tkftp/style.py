@@ -578,13 +578,15 @@ class TkDialog(QDialog):
         dpr = icon_pixmap.devicePixelRatio() or 1
         largo = max(120, largo_scheda - dentro.left() - dentro.right()
                     - int(icon_pixmap.width() / dpr) - row.spacing())
-        t = QLabel(title)
+        # già dentro la scheda: con Qt 6.9.3 (Mac) un'etichetta misurata prima di avere una finestra si tiene il
+        # colore generico, e il sottotitolo restava blu scuro su blu scuro
+        t = QLabel(title, self.card)
         t.setWordWrap(True)
         t.setStyleSheet("font-size:19px; font-weight:800; color:#ffffff;")
         col.addWidget(t)
         testi = [t]
         if sub:
-            s = QLabel(sub)
+            s = QLabel(sub, self.card)
             s.setObjectName("asub")
             s.setWordWrap(True)
             col.addWidget(s)
